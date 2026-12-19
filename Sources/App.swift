@@ -91,13 +91,18 @@ struct ContentView: View {
         let id = UUID()
         let tab: Tab.ID?
         let card: CGRect?
+        let fromCard: Bool
     }
     @State private var flight: Flight?
     private var moving: Bool { flight != nil }
     /// Where each card's picture rests on screen once the sheet is up.
     /// Kept out of SwiftUI's sight: cards moving with the page report where
     /// they are on every frame, and each report redrew the whole screen.
-    @State private var cardFrames = Frames()
+    // When changing layouts the old grid can disappear after the deck
+    // reports its bounds. Never let one layout erase the other's frames.
+    @State private var gridFrames = Frames()
+    @State private var deckFrames = Frames()
+    private var cardFrames: Frames { prefs.tabDeck ? deckFrames : gridFrames }
     /// Which tab the frozen picture is of.
     @State private var frozenID: Tab.ID?
     /// The first launch's three screens.
@@ -158,7 +163,7 @@ struct ContentView: View {
                 // in the stack, it made the stack taller and pushed
                 // everything down by as much.
                 Color.clear
-                    .overlay {
+                    .overlay(alignment: .topLeading) {
                         // Keep one Animatable view mounted even when starting
                         // from a pin or another group with no visible card.
                         Zoom(
@@ -387,7 +392,7 @@ struct ContentView: View {
                 // view may not have painted its first frame yet.
                 freezeCard(tab)
             }
-            animateLift(to: target, animation: Self.landing)
+            animateLift(to: target, animation: Self.landing, fromCard: !open && lift == 1 && !moving)
         }
         .onGeometryChange(for: EdgeInsets.self) { $0.safeAreaInsets.rounded } action: { browser.safe = $0 }
         // Hide Elements ends when its page is left behind.
@@ -579,7 +584,7 @@ struct ContentView: View {
             },
             lift: lift,
             away: lift == 0 && !moving && !dragging,
-            frames: { id, rect in
+            frames: { [cardFrames] id, rect in
                 cardFrames.rects[id] = rect.isEmpty ? nil : rect
             },
             zooming: zoomShown ? browser.activeID : nil,
@@ -600,7 +605,7 @@ struct ContentView: View {
 
     // Bring WebKit back under the growing card before the spring
     // finishes, including a tab with no snapshot on its first visit.
-    private var returning: Bool { moving && lift == 0 }
+    private var returning: Bool { moving && (lift == 0 || flight?.fromCard == true) }
 
     /// How the tabs land: no bounce, so the page settles on its card
     /// rather than past it and back.
@@ -847,9 +852,30 @@ struct ContentView: View {
         }
     }
 
-    private func animateLift(to target: CGFloat, animation: Animation) {
-        let next = Flight(tab: browser.activeID, card: measuredCard)
+    private func animateLift(to target: CGFloat, animation: Animation, fromCard: Bool = false) {
+        let card = measuredCard
+        let next = Flight(tab: browser.activeID, card: card, fromCard: fromCard && card != nil)
         flight = next
+        if next.fromCard {
+            // The tab swap can invalidate SwiftUI's animation transaction.
+            // Drive the same lift as an interactive drag, starting only
+            // after WebKit has been attached and the card is in place.
+            CardExpansion.start { value in
+                guard flight?.id == next.id else { return false }
+                guard !browser.showingTabs else {
+                    lift = 1
+                    flight = nil
+                    return false
+                }
+                lift = value
+                if value == 0 {
+                    flight = nil
+                    thaw()
+                }
+                return value > 0
+            }
+            return
+        }
         // During a quick reversal the previous completion still runs.
         // Only the current flight may swap the picture for the live page.
         withAnimation(still ? Motion.quick : animation,
@@ -860,6 +886,36 @@ struct ContentView: View {
             flight = nil
             thaw()
         }
+    }
+}
+
+/// The card, its neighbours and the toolbar all follow the same critically
+/// damped spring. A long frame while waking a tab mustn't skip the zoom.
+@MainActor
+final class CardExpansion: NSObject {
+    private var previous: CFTimeInterval?
+    private var elapsed: CFTimeInterval = 0
+    private let advance: (CGFloat) -> Bool
+
+    private init(advance: @escaping (CGFloat) -> Bool) { self.advance = advance }
+
+    static func start(_ advance: @escaping (CGFloat) -> Bool) {
+        let link = CADisplayLink(target: CardExpansion(advance: advance), selector: #selector(step(_:)))
+        link.preferredFrameRateRange = CAFrameRateRange(minimum: 60, maximum: 120, preferred: 120)
+        link.add(to: .main, forMode: .common)
+    }
+
+    static func lift(at seconds: CFTimeInterval) -> CGFloat {
+        guard seconds < 0.52 else { return 0 }
+        let t = 2 * Double.pi * max(0, seconds) / 0.38
+        return CGFloat((1 + t) * exp(-t))
+    }
+
+    @objc private func step(_ link: CADisplayLink) {
+        let now = link.targetTimestamp
+        if let previous { elapsed += min(1.0 / 30, max(0, now - previous)) }
+        previous = now
+        if !advance(Self.lift(at: elapsed)) { link.invalidate() }
     }
 }
 

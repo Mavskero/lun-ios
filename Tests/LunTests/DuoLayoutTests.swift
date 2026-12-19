@@ -44,6 +44,21 @@ final class DuoLayoutTests: XCTestCase {
         XCTAssertNil(ContentView.localCard(nil, in: frame, safe: safe))
     }
 
+    func testCardExpansionStartsOnTheCardAndReachesThePageWithoutOvershoot() {
+        for hz in [60, 120] {
+            var last = CardExpansion.lift(at: 0)
+            XCTAssertEqual(last, 1)
+            for frame in 1...hz {
+                let next = CardExpansion.lift(at: Double(frame) / Double(hz))
+                XCTAssertLessThanOrEqual(next, last)
+                XCTAssertGreaterThanOrEqual(next, 0)
+                XCTAssertLessThan(last - next, 0.11)
+                last = next
+            }
+            XCTAssertEqual(last, 0)
+        }
+    }
+
     func testTransparentWebViewDoesNotReplaceTheSavedPageColour() {
         XCTAssertEqual(Tab.pageGround(nil, previous: .white), .white)
         XCTAssertEqual(Tab.pageGround(.clear, previous: .white), .white)

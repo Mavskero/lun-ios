@@ -440,7 +440,9 @@ struct Zoom: View, Animatable {
         let cut = target.height / max(0.01, end)
         let height = screen.height + (cut - screen.height) * p
         let radius = (18 * p) / max(0.01, scale)
-        let handover: CGFloat = Card.fits(image?.size ?? .zero, screen) ? 0.025 : 0.18
+        // On the same screen wait for the text to line up before handing
+        // over. A preview from the other display has a different layout.
+        let handover: CGFloat = Card.fits(image?.size ?? .zero, screen) ? 0.004 : 0.15
         ZStack(alignment: .top) {
             Palette.ground
             if let image, image.size.width > 0 {
