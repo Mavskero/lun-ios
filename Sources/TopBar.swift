@@ -21,6 +21,7 @@ enum WideLayout: String, CaseIterable, Identifiable {
 
 struct TopBar: View {
     @ObservedObject var browser: Browser
+    @ObservedObject var chrome: Chrome
     /// The safe area round the bar: the status bar above it, and the column
     /// the clock stands in beside it on a Duo.
     var insets: EdgeInsets
@@ -44,32 +45,41 @@ struct TopBar: View {
         !sidebar && browser.tabs.filter({ $0.isPrivate == browser.privateView || $0.pin != nil }).count > 1
     }
 
+    private var leading: CGFloat { sidebar ? corner : max(insets.leading, browser.controls, corner) }
+
     var body: some View {
+        let fold = chrome.fold
+        let open = 1 - fold
         VStack(spacing: 0) {
             if let tab = browser.active {
-                Toolbar(browser: browser, tab: tab, sidebar: sidebar)
-                    .frame(height: Self.toolbar)
-                    // Clear of the clock's column, which only this row meets.
-                    .padding(.leading, sidebar ? corner : max(insets.leading, browser.controls, corner))
+                Toolbar(browser: browser, tab: tab, sidebar: sidebar, fold: fold)
+                    .frame(height: 36 + (Self.toolbar - 36) * open)
+                    .padding(.leading, leading)
                     .padding(.trailing, insets.trailing)
-                    .padding(.top, clockColumn ? 14 : 4)
-                    .padding(.bottom, strip ? 0 : clockColumn ? 22 : 6)
+                    .padding(.top, (clockColumn ? 14 : 4) * open)
+                    .padding(.bottom, (strip ? 0 : clockColumn ? 22 : 6) * open)
             }
-            // A row of tabs once there is more than one, as Safari's.
-            if strip {
-                TabStrip(browser: browser)
+            if strip, let active = browser.active {
+                // The clock and the signal occupy both rows on a Duo.
+                TabStrip(browser: browser, active: active)
                     .frame(height: Self.strip)
+                    .padding(.leading, insets.leading)
+                    .padding(.trailing, insets.trailing)
                     .padding(.bottom, 6)
+                    .opacity(Double(max(0, 1 - fold * 2)))
+                    .frame(height: (Self.strip + 6) * open, alignment: .top)
+                    .clipped()
+                    .allowsHitTesting(fold < 0.5)
+                    .accessibilityHidden(fold >= 0.5)
                     .transition(.opacity)
             }
         }
+        .animation(Motion.settle, value: strip)
         .background {
             WindowControls(room: { _ in }) { room in
                 if abs(room - corner) > 0.5 { corner = room }
             }
         }
-        // The row runs the whole width, as the page under it does; only the
-        // toolbar keeps clear of the sides (above).
         .ignoresSafeArea(.container, edges: .horizontal)
         .background {
             BarGround(tab: browser.active)
@@ -79,50 +89,80 @@ struct TopBar: View {
     }
 }
 
+/// Reserve the actual button widths first. Two equal flexible spacers can
+/// give a 184-point group less than 100 points beside an open sidebar.
+struct ToolbarFit {
+    let extras: Bool
+    let sidebarButton: Bool
+    let addressWidth: CGFloat
+    let offset: CGFloat
+
+    init(width: CGFloat, sidebar: Bool) {
+        // 42-point buttons, 8 between groups, 10 either side of the address.
+        extras = width >= 184 + 134 + 20 + 160
+        sidebarButton = !sidebar || width >= 134 + 84 + 20 + 160
+        let left: CGFloat = 84 + (sidebarButton ? 50 : 0) + (extras ? 50 : 0)
+        let right: CGFloat = 84 + (extras ? 50 : 0)
+        addressWidth = max(0, min(380, width - left - right - 20))
+        offset = max(0, left + 10 - (width - addressWidth) / 2)
+    }
+}
+
 private struct Toolbar: View {
     @ObservedObject var browser: Browser
     @ObservedObject var tab: Tab
     let sidebar: Bool
+    let fold: CGFloat
 
     var body: some View {
-        HStack(spacing: 10) {
-            // As in Safari: round glass buttons at the left, the address in
-            // the middle, New tab and Tabs together in one capsule.
-            HStack(spacing: 8) {
-                // The sidebar, in and out, from the bar's corner.
-                round("sidebar.left", sidebar ? "Hide Sidebar" : "Show Sidebar") {
-                    withAnimation(Motion.settle) { Prefs.shared.topSidebar.toggle() }
-                }
-                HStack(spacing: 0) {
-                    button("chevron.left", "Back", enabled: tab.canGoBack) { tab.back() }
-                    button("chevron.right", "Forward", enabled: tab.canGoForward) { tab.forward() }
-                }
-                .glass(Capsule(), interactive: true, else: Palette.ground)
-                round("book", "Bookmarks") { browser.showingBookmarks = true }
-            }
-            .fixedSize()
-            .frame(maxWidth: .infinity, alignment: .leading)
-            AddressBox(browser: browser, tab: tab)
-                .frame(minWidth: 160, idealWidth: 380, maxWidth: 380)
-                .layoutPriority(1)
-            HStack(spacing: 8) {
-                HStack(spacing: 0) {
-                    button("plus", browser.privateView ? "New private tab" : "New tab") {
-                        browser.newTab(private: browser.privateView)
+        GeometryReader { proxy in
+            let width = proxy.size.width
+            let fit = ToolbarFit(width: width, sidebar: sidebar)
+            ZStack {
+                HStack(spacing: 8) {
+                    if fit.sidebarButton {
+                        round("sidebar.left", sidebar ? "Hide Sidebar" : "Show Sidebar") {
+                            withAnimation(Motion.settle) { Prefs.shared.topSidebar.toggle() }
+                        }
                     }
-                    button("square.on.square", "Tabs") {
-                        browser.showingTabs.toggle()
+                    HStack(spacing: 0) {
+                        button("chevron.left", "Back", enabled: tab.canGoBack) { tab.back() }
+                        button("chevron.right", "Forward", enabled: tab.canGoForward) { tab.forward() }
                     }
-                    .simultaneousGesture(LongPressGesture(minimumDuration: 0.4).onEnded { _ in
-                        Feel.nudge()
-                        withAnimation(Motion.settle) { browser.tabsMenu = true }
-                    })
+                    .glass(Capsule(), interactive: true, else: Palette.ground)
+                    if fit.extras {
+                        round("book", "Bookmarks") { browser.showingBookmarks = true }
+                    }
+                    Spacer(minLength: 0)
+                    HStack(spacing: 0) {
+                        button("plus", browser.privateView ? "New private tab" : "New tab") {
+                            browser.newTab(private: browser.privateView)
+                        }
+                        button("square.on.square", "Tabs") {
+                            browser.showingTabs.toggle()
+                        }
+                        .simultaneousGesture(LongPressGesture(minimumDuration: 0.4).onEnded { _ in
+                            Feel.nudge()
+                            withAnimation(Motion.settle) { browser.tabsMenu = true }
+                        })
+                    }
+                    .glass(Capsule(), interactive: true, else: Palette.ground)
+                    if fit.extras { round("gearshape", "Settings") { browser.settings = true } }
                 }
-                .glass(Capsule(), interactive: true, else: Palette.ground)
-                round("gearshape", "Settings") { browser.settings = true }
+                .opacity(Double(max(0, 1 - fold * 2)))
+                .scaleEffect(1 - 0.08 * fold)
+                .allowsHitTesting(fold < 0.5)
+                .accessibilityHidden(fold >= 0.5)
+
+                AddressBox(browser: browser, tab: tab, fold: fold)
+                    .frame(width: fit.addressWidth - max(0, fit.addressWidth - 220) * fold)
+                    .offset(x: fit.offset * (1 - fold))
             }
-            .fixedSize()
-            .frame(maxWidth: .infinity, alignment: .trailing)
+            .frame(width: width, height: proxy.size.height)
+            .contentShape(Rectangle())
+            .onTapGesture {
+                if fold > 0 { browser.chrome.expand(over: tab) }
+            }
         }
         .padding(.horizontal, 12)
     }
@@ -160,6 +200,8 @@ private struct AddressBox: View {
     @ObservedObject var browser: Browser
     @ObservedObject var tab: Tab
 
+    let fold: CGFloat
+
     var body: some View {
         HStack(spacing: 4) {
             Button {
@@ -169,13 +211,14 @@ private struct AddressBox: View {
                 Image(systemName: "line.3.horizontal")
                     .font(.scaled(15, weight: .medium))
                     .foregroundStyle(Palette.ink)
-                    .frame(width: 38, height: 36)
+                    .frame(width: 38 * (1 - fold), height: 36 - 10 * fold)
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .accessibilityLabel("Page menu")
-            .disabled(tab.isBlank)
-            .opacity(tab.isBlank ? 0.35 : 1)
+            .disabled(tab.isBlank || fold >= 0.5)
+            .opacity((tab.isBlank ? 0.35 : 1) * max(0, 1 - Double(fold) * 2))
+            .accessibilityHidden(fold >= 0.5)
 
             HStack(spacing: 5) {
                 if !tab.isBlank, tab.address?.scheme == "https" {
@@ -184,7 +227,7 @@ private struct AddressBox: View {
                         .foregroundStyle(Palette.muted)
                 }
                 Text(tab.isBlank ? String(localized: "Search or enter an address") : tab.short)
-                    .font(.scaled(15, weight: tab.isBlank ? .regular : .medium))
+                    .font(.scaled(15 - 2.5 * fold, weight: tab.isBlank ? .regular : .medium))
                     .foregroundStyle(tab.isBlank ? Palette.muted : Palette.ink)
                     .lineLimit(1)
                     .truncationMode(.middle)
@@ -193,7 +236,8 @@ private struct AddressBox: View {
             .contentShape(Rectangle())
             .onTapGesture {
                 Feel.tick()
-                withAnimation(Motion.quick) { browser.edit() }
+                if fold > 0.5 { browser.chrome.expand(over: tab) }
+                else { withAnimation(Motion.quick) { browser.edit() } }
             }
 
             Button {
@@ -203,15 +247,17 @@ private struct AddressBox: View {
                 Image(systemName: tab.loading ? "xmark" : "arrow.clockwise")
                     .font(.scaled(14, weight: .medium))
                     .foregroundStyle(Palette.ink)
-                    .frame(width: 38, height: 36)
+                    .frame(width: 38 * (1 - fold), height: 36 - 10 * fold)
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .accessibilityLabel(tab.loading ? "Stop" : "Reload")
-            .disabled(tab.isBlank)
-            .opacity(tab.isBlank ? 0 : 1)
+            .disabled(tab.isBlank || fold >= 0.5)
+            .opacity(tab.isBlank ? 0 : max(0, 1 - Double(fold) * 2))
+            .accessibilityHidden(fold >= 0.5)
         }
-        .frame(height: 42)
+        .padding(.horizontal, 10 * fold)
+        .frame(height: 42 - 14 * fold)
         .glass(Capsule(), interactive: true, solid: 0.6, else: Palette.ground)
         .overlay(alignment: .bottom) {
             if tab.loading, tab.progress > 0, tab.progress < 1 {
@@ -234,7 +280,14 @@ private struct AddressBox: View {
 /// their icon alone. The one in front stands out and has its ✕.
 private struct TabStrip: View {
     @ObservedObject var browser: Browser
+    @ObservedObject var active: Tab
+    @Environment(\.colorScheme) private var scheme
     static let narrowest: CGFloat = 132
+
+    private var pageScheme: ColorScheme {
+        guard !active.isBlank, active.failure == nil else { return scheme }
+        return StatusBar.pageScheme(active.behindClock, scheme: scheme == .dark ? .dark : .light) ?? scheme
+    }
 
     private var pinned: [Tab] { browser.tabs.filter { $0.pin != nil } }
     private var loose: [Tab] { browser.tabs.filter { $0.pin == nil && $0.isPrivate == browser.privateView } }
@@ -272,6 +325,7 @@ private struct TabStrip: View {
                     withAnimation(Motion.settle) { reader.scrollTo(id, anchor: .center) }
                 }
             }
+            .environment(\.colorScheme, pageScheme)
         }
     }
 }

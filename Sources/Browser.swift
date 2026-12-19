@@ -40,7 +40,11 @@ final class Browser: NSObject, ObservableObject {
     @Published private(set) var ending: String?
     /// Asked for the sheet of every tab. The sheet's own position belongs to
     /// the gesture that moves it; this only says where it should end up.
-    @Published var showingTabs = false
+    @Published var showingTabs = false {
+        didSet {
+            if showingTabs && !oldValue { chrome.unfold(animated: true) }
+        }
+    }
     /// Which tabs the tabs screen shows: the private ones, or the others.
     /// Follows the page in front while the screen is away.
     @Published var privateView = false
@@ -151,7 +155,7 @@ final class Browser: NSObject, ObservableObject {
             }
             .store(in: &bag)
         chrome.moved = { [weak self] in
-            guard let self, let tab = self.active else { return }
+            guard let self, !self.topBar, let tab = self.active else { return }
             self.cover(tab)
         }
         Favicons.shared.arrived = { [weak self] key, image in
@@ -488,7 +492,7 @@ final class Browser: NSObject, ObservableObject {
         controller.add(DuskRelay(self), contentWorld: Dusk.world, name: DuskRelay.name)
         cover(tab)
         tab.scrolled = { [weak self, weak tab] event in
-            guard let self, let tab, tab.id == self.activeID else { return }
+            guard let self, let tab, tab.id == self.activeID, !self.showingTabs, !self.editing else { return }
             self.chrome.follow(event)
         }
         tab.$address
@@ -686,6 +690,7 @@ final class Browser: NSObject, ObservableObject {
     }
 
     func edit() {
+        chrome.unfold(animated: true)
         // On a page of search results, the words searched for, to correct
         // them; anywhere else, the address.
         typed = active?.address.map {
@@ -1010,6 +1015,7 @@ extension Browser: WKNavigationDelegate, WKUIDelegate {
         apply(Sites.shared.prefs(tab.address), to: tab)
         tab.readGround()
         tab.readEdge(force: false)
+        tab.revealAfterPaint()
     }
 
     /// The camera and the microphone: as decided for the site, or asked.
@@ -1106,6 +1112,7 @@ extension Browser: WKNavigationDelegate, WKUIDelegate {
 
     func webView(_ webView: WKWebView, didStartProvisionalNavigation navigation: WKNavigation!) {
         let tab = tabs.first { $0.web === webView }
+        if webView === active?.web { chrome.unfold(animated: true) }
         tab?.reading = false
         // A try at a site that couldn't be found keeps its page up until
         // the try is answered: taken down and put back for each, it blinked.
@@ -1131,7 +1138,10 @@ extension Browser: WKNavigationDelegate, WKUIDelegate {
     }
 
     private func failed(_ webView: WKWebView, _ error: Error) {
-        if !webView.isLoading { webView.isOpaque = true }
+        if !webView.isLoading {
+            webView.isOpaque = true
+            tabs.first { $0.web === webView }?.endWake()
+        }
         let error = error as NSError
         // Stopped, replaced by another page, or handed to a download or an
         // app: not failures.
@@ -1146,6 +1156,7 @@ extension Browser: WKNavigationDelegate, WKUIDelegate {
         }
         if error.domain == "WebKitErrorDomain", [102, 204].contains(error.code) { return }
         guard let tab = tabs.first(where: { $0.web === webView }) else { return }
+        tab.endWake()
         let url = (error.userInfo[NSURLErrorFailingURLErrorKey] as? URL) ?? tab.address
         guard let url else { return }
         // A site that couldn't be found may be there a moment later, as the
@@ -1343,6 +1354,9 @@ final class Chrome: ObservableObject {
     func follow(_ event: Scrolled) {
         switch event {
         case .by(let delta):
+            // Re-laying out the viewport under a moving bar can send
+            // another scroll callback with the very same offset.
+            guard abs(delta) > 0.001 else { return }
             if link != nil {
                 // Already let go: a scroll the same way rides along with the
                 // spring; one the other way takes the bar back from it.
@@ -1377,6 +1391,13 @@ final class Chrome: ObservableObject {
             velocity = 0
             tween(to: target)
         }
+    }
+
+    /// A tap on the small address takes over from the page's momentum.
+    /// Otherwise the next deceleration event folds the bar straight back.
+    func expand(over tab: Tab) {
+        if tab.web.scrollView.isDecelerating { tab.web.scrollView.stopScrollingAndZooming() }
+        unfold(animated: true)
     }
 
     func unfold(animated: Bool) {

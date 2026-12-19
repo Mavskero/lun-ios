@@ -76,11 +76,7 @@ struct ContentView: View {
     /// The page, as a picture, while it's walked or shrunk for the sheet:
     /// the web view itself stays where it is, at its size, untouched.
     @State private var frozen: UIImage?
-    /// Asked for and on its way: the page's picture takes a frame or two.
-    @State private var freezing = false
-    /// How far the finger had gone when the picture arrived: the motion
-    /// starts from there, so nothing leaps when the picture takes over.
-    @State private var walkFrom: CGFloat = 0
+    /// Where an interactive lift started, including one caught in flight.
     @State private var liftFrom: CGFloat = 0
     /// A finger is walking or lifting the page.
     @State private var dragging = false
@@ -91,7 +87,13 @@ struct ContentView: View {
     @State private var liftLast: CGFloat = 0
     /// The tabs are on their way, up or down, let go of: the page stays
     /// in the air until they land, whatever `lift` already says.
-    @State private var moving = false
+    private struct Flight {
+        let id = UUID()
+        let tab: Tab.ID?
+        let card: CGRect?
+    }
+    @State private var flight: Flight?
+    private var moving: Bool { flight != nil }
     /// Where each card's picture rests on screen once the sheet is up.
     /// Kept out of SwiftUI's sight: cards moving with the page report where
     /// they are on every frame, and each report redrew the whole screen.
@@ -108,16 +110,19 @@ struct ContentView: View {
             let width = geo.size.width + geo.safeAreaInsets.leading + geo.safeAreaInsets.trailing
             // The page's own width: as in Safari on a Duo, it stops at the
             // camera's column, which is a band of the page's colour.
-            let rail = browser.rail
+            let rail = topBar ? Rail() : Rail.of(geo.safeAreaInsets)
             let pageWidth = width - (rail.on ? rail.width : 0)
             let pageX: CGFloat = rail.on && rail.leading ? rail.width : 0
             let page = CGSize(width: pageWidth, height: geo.size.height + geo.safeAreaInsets.top + geo.safeAreaInsets.bottom)
+            // Cards report global frames for hit testing. The zoom and its
+            // neighbours live below the toolbar and beside the sidebar.
+            let anchor = Self.localCard(zoomTarget, in: geo.frame(in: .global), safe: geo.safeAreaInsets)
             ZStack(alignment: .bottom) {
                 // Behind the pages: a grey, not black, so the clock can still
                 // be read when the page steps back for the sheet.
                 Palette.backdrop.ignoresSafeArea()
 
-                deck(width: pageWidth, top: geo.safeAreaInsets.top)
+                deck(width: pageWidth, top: geo.safeAreaInsets.top, rail: rail)
                     .frame(width: width, alignment: rail.leading ? .trailing : .leading)
                     .overlay(alignment: rail.leading ? .leading : .trailing) {
                         // The band beside the page: what's at its top edge,
@@ -145,7 +150,7 @@ struct ContentView: View {
                     .allowsHitTesting(browser.editing)
 
                 // The cards and the pins, under the page as it shrinks.
-                sheet(.tabs, size: CGSize(width: width, height: geo.size.height), screen: page, pageX: pageX)
+                sheet(.tabs, size: CGSize(width: width, height: geo.size.height), screen: page, pageX: pageX, anchor: anchor)
 
                 // The page on its way into its card, or out of it: over the
                 // cards, so it lands on one rather than behind it. Laid over
@@ -154,23 +159,19 @@ struct ContentView: View {
                 // everything down by as much.
                 Color.clear
                     .overlay {
-                        // Always there while tabs are cards, and shown or
-                        // hidden at once: put in as it moved, it arrived
-                        // already landed.
-                        if let target = zoomTarget {
-                            Zoom(
-                                image: frozen, tint: browser.active?.behindClock, top: geo.safeAreaInsets.top,
-                                progress: max(0, min(1, lift)),
-                                screen: page,
-                                x0: pageX,
-                                target: target,
-                                tab: browser.active,
-                                nameAbove: Prefs.shared.tabDeck
-                            )
-                            .opacity(zoomShown ? 1 : 0)
-                            .animation(nil, value: zoomShown)
-                            .ignoresSafeArea()
-                        }
+                        // Keep one Animatable view mounted even when starting
+                        // from a pin or another group with no visible card.
+                        Zoom(
+                            image: frozen, tint: browser.active?.behindClock, top: geo.safeAreaInsets.top,
+                            progress: max(0, min(1, lift)),
+                            screen: page,
+                            x0: pageX,
+                            target: anchor ?? CGRect(origin: .zero, size: page),
+                            tab: browser.active,
+                            nameAbove: Prefs.shared.tabDeck,
+                            visible: zoomShown, returning: returning
+                        )
+                        .ignoresSafeArea()
                     }
                     .allowsHitTesting(false)
 
@@ -193,7 +194,7 @@ struct ContentView: View {
                     .ignoresSafeArea()
 
                 // The buttons along the top, coming down over the page.
-                sheet(.chrome, size: CGSize(width: width, height: geo.size.height), screen: page, pageX: pageX)
+                sheet(.chrome, size: CGSize(width: width, height: geo.size.height), screen: page, pageX: pageX, anchor: anchor)
 
                 // Over everything, and the same thing on a page and over the
                 // tabs: where you are becomes New tab, Back leaves by the
@@ -221,7 +222,7 @@ struct ContentView: View {
                         newPrivate: browser.privateView,
                         newKind: { browser.newTab(private: $0) },
                         tabsMenu: { withAnimation(Motion.settle) { browser.tabsMenu = true } },
-                        rail: browser.rail,
+                        rail: rail,
                         // Back stands up the rail, under the clock, where a
                         // thumb reaches it as in Safari.
                         bookmarks: { browser.showingBookmarks = true },
@@ -252,7 +253,7 @@ struct ContentView: View {
                 // Back up the Duo's rail, under the clock: a view of its
                 // own, placed from the top, so its taps are its own.
                 if rail.on, let tab = browser.active {
-                    RailBack(tab: tab, morph: max(0, min(1, lift)), over: browser.showingTabs) {
+                    RailNavigation(tab: tab, morph: max(0, min(1, lift)), over: browser.showingTabs) {
                         browser.showingBookmarks = true
                     }
                     .padding(rail.edge, rail.inset)
@@ -379,38 +380,16 @@ struct ContentView: View {
         .onChange(of: browser.showingTabs) { _, open in
             let target: CGFloat = open ? 1 : 0
             guard lift != target else { return }
-            let go = {
-                moving = true
-                // Up: done once it looks done. Waiting for the spring to be
-                // quite removed kept the page's picture over its card (and
-                // the card's cross under it) for a second or more on a
-                // busy phone. Down: to the end, as the live page takes over.
-                withAnimation(still ? Motion.quick : Self.landing,
-                              completionCriteria: open ? .logicallyComplete : .removed) { lift = target } completion: {
-                    moving = false
-                    thaw()
-                }
+            if open {
+                freeze()
+            } else if let tab = browser.active, frozenID != tab.id || frozen == nil {
+                // Use the picture that was tapped. The just-attached web
+                // view may not have painted its first frame yet.
+                freezeCard(tab)
             }
-            if open, lift == 0 {
-                freeze(then: go)
-            } else if !open, frozen != nil, let tab = browser.active, frozenID != tab.id {
-                // Another card was picked: it's that page that grows out of
-                // its card, from the picture it has.
-                frozen = tab.isBlank ? UIImage() : (tab.snapshot ?? UIImage())
-                frozenID = tab.id
-                go()
-            } else if !open, frozen != nil, let tab = browser.active, let image = tab.now() {
-                // The page went on living under its picture (a carousel, a
-                // video): pictured again, at once, so the live page takes
-                // over from what it really looks like now. WebKit's own
-                // picture took long enough, now and then, to be felt.
-                frozen = image
-                go()
-            } else {
-                go()
-            }
+            animateLift(to: target, animation: Self.landing)
         }
-        .onGeometryChange(for: EdgeInsets.self) { $0.safeAreaInsets } action: { browser.safe = $0 }
+        .onGeometryChange(for: EdgeInsets.self) { $0.safeAreaInsets.rounded } action: { browser.safe = $0 }
         // Hide Elements ends when its page is left behind.
         .onChange(of: browser.activeID) { _, _ in browser.stopZap() }
         .onChange(of: browser.showingTabs) { _, open in if open { browser.stopZap() } }
@@ -500,7 +479,7 @@ struct ContentView: View {
             // `-liftTo 0.5` stops the tabs coming up half way, to see a frame.
             let stop = UserDefaults.standard.double(forKey: "liftTo")
             if stop > 0 {
-                DispatchQueue.main.asyncAfter(deadline: .now() + 4) { freeze { lift = stop } }
+                DispatchQueue.main.asyncAfter(deadline: .now() + 4) { freeze(); lift = stop }
             }
             // `-reader YES` turns Reader on once the page has loaded.
             if UserDefaults.standard.bool(forKey: "reader") {
@@ -561,10 +540,6 @@ struct ContentView: View {
         }
     }
 
-    /// Where the page zooms to when the tabs come up: its card's picture,
-    /// while tabs are cards and it has one.
-    /// One layer of the tabs screen, the whole screen's size, never more: a
-    /// taller one grew the stack, and the field above the keyboard slid down.
     /// Where Back stands in the rail, from the screen's top: under the
     /// camera, the clock and the signal, with room for the camera's pill to
     /// grow. A live activity or the camera in use (a call, a delivery)
@@ -581,7 +556,7 @@ struct ContentView: View {
         }
     }
 
-    private func sheet(_ layer: Sheet.Layer, size: CGSize, screen: CGSize, pageX: CGFloat) -> some View {
+    private func sheet(_ layer: Sheet.Layer, size: CGSize, screen: CGSize, pageX: CGFloat, anchor: CGRect?) -> some View {
         Sheet(
             browser: browser,
             space: space,
@@ -598,18 +573,18 @@ struct ContentView: View {
             grab: { id in
                 // Pulled down from a card: that page grows out of it.
                 guard let tab = browser.tabs.first(where: { $0.id == id }) else { return }
+                flight = nil
                 browser.hold(tab)
-                frozen = tab.isBlank ? UIImage() : (tab.snapshot ?? UIImage())
-                frozenID = tab.id
+                freezeCard(tab)
             },
             lift: lift,
             away: lift == 0 && !moving && !dragging,
             frames: { id, rect in
-                cardFrames.rects[id] = rect
+                cardFrames.rects[id] = rect.isEmpty ? nil : rect
             },
             zooming: zoomShown ? browser.activeID : nil,
             layer: layer,
-            anchor: zoomTarget,
+            anchor: anchor,
             screen: screen,
             pageX: pageX
         )
@@ -623,15 +598,29 @@ struct ContentView: View {
         zoomTarget != nil && frozen != nil && (moving || (lift > 0.001 && lift < 0.999))
     }
 
+    // Bring WebKit back under the growing card before the spring
+    // finishes, including a tab with no snapshot on its first visit.
+    private var returning: Bool { moving && lift == 0 }
+
     /// How the tabs land: no bounce, so the page settles on its card
     /// rather than past it and back.
     static let landing = Animation.spring(response: 0.38, dampingFraction: 1)
 
-    private var zoomTarget: CGRect? {
-        guard Prefs.shared.tabCards, let tab = browser.active, tab.pin == nil,
-              tab.isPrivate == browser.privateView,
+    static func localCard(_ card: CGRect?, in frame: CGRect, safe: EdgeInsets) -> CGRect? {
+        card?.offsetBy(dx: safe.leading - frame.minX, dy: safe.top - frame.minY)
+    }
+
+    private var measuredCard: CGRect? {
+        guard !still, prefs.tabCards, let tab = browser.active, tab.pin == nil,
+              tab.isPrivate == browser.privateView, !(browser.locked && tab.isPrivate),
               let rect = cardFrames.rects[tab.id], rect.width > 10 else { return nil }
         return rect
+    }
+
+    private var zoomTarget: CGRect? {
+        guard let flight, flight.tab == browser.activeID, !browser.locked || browser.active?.isPrivate != true
+        else { return measuredCard }
+        return flight.card
     }
 
     private var loose: Int { browser.tabs.filter { $0.pin == nil }.count }
@@ -645,7 +634,7 @@ struct ContentView: View {
     /// This page, and the one either side of it when walked. The page shrinks
     /// back into a card while the sheet is up, and while it is being walked,
     /// so the edge between two pages reads as an edge.
-    private func deck(width: CGFloat, top: CGFloat) -> some View {
+    private func deck(width: CGFloat, top: CGFloat, rail: Rail) -> some View {
         // How far the nearest page is from filling the screen: nothing at
         // rest and nothing again once a walk has landed on the next one, so
         // the landed picture is already full size when the live page takes
@@ -659,13 +648,16 @@ struct ContentView: View {
         let corner = 44 * max(zooms ? 0 : lift, away)
         // Beside a Duo's rail the page stops at it: under it, ignoring the
         // safe area, the page ran on behind the rail's band.
-        let edges: Edge.Set = browser.rail.on ? .vertical : .all
+        let edges: Edge.Set = rail.on ? .vertical : .all
         return ZStack {
             // The live page, always at its full size. Hidden, not moved,
             // while its picture stands in for it.
             if let tab = browser.active {
-                Page(tab: tab, top: top, covered: lift > 0.02 || browser.editing || frozen != nil, edges: edges)
-                    .opacity(frozen == nil ? 1 : 0)
+                Page(tab: tab, top: top, covered: browser.editing || (frozen != nil && !returning), edges: edges)
+                    .opacity(frozen == nil || returning ? 1 : 0)
+                    // Zoom owns the dissolve. A second fade to the page
+                    // underneath briefly darkens the whole screen.
+                    .animation(nil, value: zooms && returning)
                     .overlay {
                         if browser.locked, tab.isPrivate { Locked(browser: browser) }
                     }
@@ -691,7 +683,7 @@ struct ContentView: View {
                 .clipShape(RoundedRectangle(cornerRadius: corner, style: .continuous))
                 .scaleEffect(scale, anchor: lift > 0 ? .top : .center)
                 .offset(y: zooms ? 0 : 54 * lift)
-                .opacity(zooms && (lift > 0.001 || moving) ? 0 : 1)
+                .opacity(returning || (zooms && (lift > 0.001 || moving)) ? 0 : 1)
             }
         }
         .frame(width: width)
@@ -705,42 +697,23 @@ struct ContentView: View {
         .ignoresSafeArea(edges: edges)
     }
 
-    /// The page in front becomes a picture, for as long as something moves it.
-    /// The page in front becomes its picture, for as long as something
-    /// moves it; `then` runs once the picture is in place. Until then the
-    /// live page stays, still.
-    private func freeze(then: (() -> Void)? = nil) {
-        guard frozen == nil else { then?(); return }
-        guard !freezing else { return }
-        guard let tab = browser.active, !tab.isBlank else {
-            frozen = UIImage()
-            frozenID = browser.activeID
-            then?()
-            return
-        }
-        // At once when it can be had, so the page moves from the finger's
-        // first point; WebKit's picture still comes, for the card.
-        if let image = tab.now() {
-            frozen = image
-            frozenID = tab.id
-            then?()
-            return
-        }
-        freezing = true
-        tab.snap { image in
-            freezing = false
-            frozen = image ?? tab.snapshot ?? UIImage()
-            if let image { tab.keep(image) }
-            frozenID = tab.id
-            then?()
-            // A drag that ended before the picture came: nothing to move.
-            if then == nil, !dragging { thaw() }
-        }
+    /// Start synchronously. If the web view is between hosts its last
+    /// picture is already what the user sees. A late snapshot callback
+    /// could otherwise restart a lift after the user had reversed it.
+    private func freeze() {
+        guard let tab = browser.active, frozen == nil || frozenID != tab.id else { return }
+        frozen = tab.now() ?? tab.snapshot ?? UIImage()
+        frozenID = tab.id
+    }
+
+    private func freezeCard(_ tab: Tab) {
+        frozen = tab.isBlank ? UIImage() : (tab.snapshot ?? UIImage())
+        frozenID = tab.id
     }
 
     /// Nothing moving any more: the live page again.
     private func thaw() {
-        guard walk == 0, lift == 0, !landing else { return }
+        guard walk == 0, lift == 0, !landing, !moving, !dragging else { return }
         frozen = nil
         frozenID = nil
     }
@@ -756,12 +729,7 @@ struct ContentView: View {
     private func walking(_ moved: CGFloat, width: CGFloat) {
         guard !landing else { return }
         dragging = true
-        if frozen == nil {
-            freeze()
-            guard frozen != nil else { walkFrom = moved; return }
-            walkFrom = 0
-        }
-        let moved = moved - walkFrom
+        freeze()
         let reach = moved < 0 ? 1 : -1
         // Past the first page there is nothing: the page gives, and comes
         // back. Past the last there is a new one.
@@ -776,7 +744,6 @@ struct ContentView: View {
         dragging = false
         guard !landing else { return }
         guard frozen != nil else { return }
-        let moved = moved - walkFrom
         let reach = moved < 0 ? 1 : -1
         let there = browser.neighbour(reach)
         let open = there != nil || reach == 1
@@ -802,7 +769,7 @@ struct ContentView: View {
                 }
                 walk = 0
                 landing = false
-                frozen = nil
+                thaw()
             }
         }
     }
@@ -823,11 +790,9 @@ struct ContentView: View {
             lift = 1 - max(0, moved) / travel
             return
         }
+        if first { flight = nil }
         if frozen == nil {
             freeze()
-            // Pictured at once: the page goes from where the finger set
-            // off. Waited for: from where the finger is when it comes.
-            guard frozen != nil else { liftFrom = moved; return }
             liftFrom = 0
         } else if first {
             // Caught while still settling back into the page: it goes on
@@ -873,21 +838,27 @@ struct ContentView: View {
         let rate = speed / travel
         let left = target - lift
         let share = abs(left) < 0.02 ? 0 : max(-8, min(8, rate / left))
-        moving = true
-        withAnimation(
-            still ? Motion.quick : .interpolatingSpring(
-                Spring(response: 0.38, dampingRatio: 1), initialVelocity: share
-            ),
-            completionCriteria: .removed
-        ) {
-            lift = target
-        } completion: {
-            moving = false
-            thaw()
-        }
+        animateLift(to: target, animation: .interpolatingSpring(
+            Spring(response: 0.38, dampingRatio: 1), initialVelocity: share
+        ))
         if browser.showingTabs != open {
             if open { Feel.tick() }
             browser.showingTabs = open
+        }
+    }
+
+    private func animateLift(to target: CGFloat, animation: Animation) {
+        let next = Flight(tab: browser.activeID, card: measuredCard)
+        flight = next
+        // During a quick reversal the previous completion still runs.
+        // Only the current flight may swap the picture for the live page.
+        withAnimation(still ? Motion.quick : animation,
+                      completionCriteria: target == 1 ? .logicallyComplete : .removed) {
+            lift = target
+        } completion: {
+            guard flight?.id == next.id else { return }
+            flight = nil
+            thaw()
         }
     }
 }

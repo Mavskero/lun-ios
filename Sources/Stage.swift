@@ -67,10 +67,9 @@ struct Page: View {
                 // into place when it came in (the cold launch "in pieces").
                 Card(tab: tab, top: top, edges: edges, strict: true)
                     .allowsHitTesting(false)
-                    .transition(.opacity)
+                    .transition(.identity)
             }
         }
-        .animation(.easeOut(duration: 0.2), value: tab.waking)
         .onChange(of: statusKey, initial: true) { _, _ in
             StatusBar.follow(behindClock, scheme: scheme == .dark ? .dark : .light)
         }
@@ -91,7 +90,7 @@ struct Card: View {
 
     var body: some View {
         ZStack {
-            Palette.ground
+            if strict, let paper = tab?.wakeGround { Color(uiColor: paper) } else { Palette.ground }
             if strict, let image = tab?.snapshot {
                 GeometryReader { proxy in
                     if Card.fits(image.size, proxy.size) {
@@ -108,7 +107,7 @@ struct Card: View {
                     .resizable()
                     .aspectRatio(contentMode: .fit)
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-            } else {
+            } else if !strict {
                 Text(tab?.label ?? String(localized: "New tab"))
                     .font(.scaled(15))
                     .foregroundStyle(Palette.muted)
@@ -430,6 +429,8 @@ struct Zoom: View, Animatable {
     var tab: Tab?
     /// Large cards wear their name over them, left-aligned.
     var nameAbove = false
+    var visible: Bool
+    var returning: Bool
 
     var body: some View {
         let p = max(0, min(1, progress))
@@ -439,12 +440,18 @@ struct Zoom: View, Animatable {
         let cut = target.height / max(0.01, end)
         let height = screen.height + (cut - screen.height) * p
         let radius = (18 * p) / max(0.01, scale)
+        let handover: CGFloat = Card.fits(image?.size ?? .zero, screen) ? 0.025 : 0.18
         ZStack(alignment: .top) {
             Palette.ground
             if let image, image.size.width > 0 {
                 Image(uiImage: image)
                     .resizable()
                     .frame(width: screen.width, height: screen.width * image.size.height / image.size.width)
+            } else if visible, let tab {
+                // A first visit may have no saved page yet. Carry exactly
+                // the same icon as the tapped card until it opens.
+                CardPlaceholder(tab: tab, large: nameAbove, scale: 1 / max(0.01, scale),
+                                opacity: Double(min(1, p * 2)))
             }
             if p < 0.25 {
                 Band(tint: tint, height: top).opacity(Double(1 - p * 4))
@@ -475,8 +482,14 @@ struct Zoom: View, Animatable {
                 }
             }
         }
-        // Only `progress` moves: left to animate on their own, the size,
-        // scale and place slid from the last card's to the new one's.
+        // Switch visibility *inside* the animatable view. Disabling
+        // animations on Zoom itself also cancelled progress when a tap
+        // changed visibility and the destination in the same transaction.
+        // Fade the picture and its backing as one surface. Fading each
+        // separately shows the dark backing through a white page mid-fade.
+        .compositingGroup()
+        .opacity(visible ? (returning ? Double(min(1, p / handover)) : 1) : 0)
+        .accessibilityHidden(true)
         .transaction { $0.animation = nil }
     }
 }

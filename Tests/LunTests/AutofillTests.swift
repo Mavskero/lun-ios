@@ -76,7 +76,8 @@ final class AutofillTests: XCTestCase {
         let web = try await load()
         _ = try await web.evaluateJavaScript("document.getElementById('given').focus(); true")
         let offer = try await waitForOffer()
-        XCTAssertEqual(offer.parts, ["Kari Nordmann", "email", "phone", "address"])
+        XCTAssertEqual(offer.parts, ["Kari Nordmann", String(localized: "email"),
+                                     String(localized: "phone"), String(localized: "address")])
 
         Autofill.shared.fill()
         try await Task.sleep(nanoseconds: 300_000_000)
@@ -185,7 +186,8 @@ final class AutofillTests: XCTestCase {
 
     func testNothingOfferedWithoutYourInfo() {
         XCTAssertEqual(Autofill.parts(of: MyInfo(), for: ["given", "email", "street"]), [])
-        XCTAssertEqual(Autofill.parts(of: MyInfo(email: "a@b.c"), for: ["given", "email"]), ["email"])
+        XCTAssertEqual(Autofill.parts(of: MyInfo(email: "a@b.c"), for: ["given", "email"]),
+                       [String(localized: "email")])
     }
 }
 

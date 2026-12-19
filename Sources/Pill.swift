@@ -64,17 +64,16 @@ struct Pill: View {
 
     var body: some View {
         GeometryReader { geo in
-            let full = geo.size.width - 32
-            let small = min(full, nameWidth + 36)
-            // Folded: just round the name.
-            let folded = 16 + (full - small) / 2
             // Open: between the two buttons; with a rail, from the far edge
             // to the rail, its buttons standing in it.
             let between = 16 + Metrics.pill + 8
             let openL = rail.on ? (rail.leading ? rail.width + 8 : 16) : between
             let openR = rail.on ? (rail.leading ? 16 : rail.width + 8) : between
-            let l0 = openL + (folded - openL) * f
-            let r0 = openR + (folded - openR) * f
+            // On the Duo, fold inside the page. Even the longest domain
+            // must leave the rail and the Tabs button's tap area clear.
+            let folded = Self.foldedInsets(width: geo.size.width, name: nameWidth, rail: rail)
+            let l0 = openL + (folded.leading - openL) * f
+            let r0 = openR + (folded.trailing - openR) * f
             // Over the tabs, Tabs' room is the pill's: New tab reaches the
             // edge where the thumb that opened the tabs already is.
             let tabsLeading = rail.on && rail.leading
@@ -84,8 +83,12 @@ struct Pill: View {
                 address
                     .padding(.leading, l)
                     .padding(.trailing, r)
-                // Gone once folded, for the same reason as Tabs (below).
-                if f < 0.5 {
+                    .offset(y: rail.on ? 6 * f : 0)
+                if rail.on {
+                    tabsButton
+                        .padding(rail.edge, rail.inset)
+                        .frame(maxWidth: .infinity, alignment: rail.alignment)
+                } else if f < 0.5 {
                     buttons
                         .opacity(Double(max(0, 1 - f * 2)))
                         .scaleEffect(1 - 0.12 * f, anchor: .bottom)
@@ -100,41 +103,35 @@ struct Pill: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
         }
         .frame(height: Metrics.pill)
-        .padding(.bottom, 8 - 6 * f)
+        .padding(.bottom, rail.on ? 8 : 8 - 6 * f)
         .contentShape(Rectangle())
         .gesture(Pan(action: pan))
         // Folded, the bar is small: a tap anywhere about it opens it again,
         // not only one that lands on the capsule itself.
-        .gesture(Tap { if tucked { chrome.unfold(animated: true) } })
+        .gesture(Tap { if tucked { chrome.expand(over: tab) } })
         // Held folded, it opens and its menu with it, as when it's open.
         .gesture(Hold {
             guard !over else { return }
             Feel.nudge()
-            if tucked { chrome.unfold(animated: true) }
+            if tucked { chrome.expand(over: tab) }
             hold()
         })
     }
 
-    /// Back and Tabs: either side of the pill on an iPhone; one over the
-    /// other in the rail on a Duo, Tabs at the foot by the thumb. They stay
-    /// where they are and leave outward, fading, as the pill closes in.
-    @ViewBuilder private var buttons: some View {
-        if rail.on {
-            // Tabs alone here: Back stands up the rail on its own (RailBack).
-            // Drawn from here, offset above the bar, it showed but no tap
-            // ever reached it, outside the bar's own frame.
-            tabsButton
-            .padding(rail.edge, rail.inset)
-            .offset(x: 28 * f * rail.out)
-            .frame(maxWidth: .infinity, alignment: rail.alignment)
-        } else {
-            HStack(spacing: 0) {
-                back.offset(x: -28 * f)
-                Spacer(minLength: 0)
-                tabsButton.offset(x: 28 * f)
-            }
-            .padding(.horizontal, 16)
+    static func foldedInsets(width: CGFloat, name: CGFloat, rail: Rail) -> EdgeInsets {
+        let column = rail.on ? rail.width : 0
+        let inset = max(16, (width - column - name - 36) / 2)
+        return EdgeInsets(top: 0, leading: inset + (rail.leading ? column : 0),
+                          bottom: 0, trailing: inset + (rail.leading ? 0 : column))
+    }
+
+    private var buttons: some View {
+        HStack(spacing: 0) {
+            back.offset(x: -28 * f)
+            Spacer(minLength: 0)
+            tabsButton.offset(x: 28 * f)
         }
+        .padding(.horizontal, 16)
     }
 
     /// Back on a page, Bookmarks over the tabs: one button, its icon turning.
@@ -262,7 +259,7 @@ struct Pill: View {
             if over {
                 newTab()
             } else if tucked {
-                chrome.unfold(animated: true)
+                chrome.expand(over: tab)
             } else {
                 type()
             }
@@ -308,7 +305,7 @@ struct Pill: View {
         switch recognizer.state {
         case .began:
             axis = .none
-            if chrome.fold > 0 { chrome.unfold(animated: true) }
+            if chrome.fold > 0 { chrome.expand(over: tab) }
         case .changed:
             // One gesture, one direction: whichever the finger set off in.
             // Decided on the first real movement — a pan can begin at zero.
@@ -840,35 +837,48 @@ struct Handover: ViewModifier, Animatable {
 
 /// Back, standing up a Duo's rail under the clock, where a thumb reaches
 /// it; Bookmarks over the tabs, its icon turning as the bar's do.
-struct RailBack: View {
+struct RailNavigation: View {
     @ObservedObject var tab: Tab
     let morph: CGFloat
     let over: Bool
     let bookmarks: () -> Void
 
     var body: some View {
-        ZStack {
-            Image(systemName: "chevron.left")
-                .modifier(Handover(t: morph, leaving: true, shrink: 0.3))
-            Image(systemName: "book")
-                .modifier(Handover(t: morph, leaving: false, shrink: 0.3))
+        VStack(spacing: 10) {
+            Button {
+                if over { bookmarks() } else { Feel.tick(); tab.back() }
+            } label: {
+                ZStack {
+                    Image(systemName: "chevron.left")
+                        .modifier(Handover(t: morph, leaving: true, shrink: 0.3))
+                    Image(systemName: "book")
+                        .modifier(Handover(t: morph, leaving: false, shrink: 0.3))
+                }
+                .opacity(tab.canGoBack ? 1 : 0.35 + 0.65 * Double(morph))
+                .frame(width: Metrics.pill, height: Metrics.pill)
+                .contentShape(Circle())
+            }
+            .disabled(!over && !tab.canGoBack)
+            .glass(Circle(), interactive: true, else: Palette.wash)
+            .accessibilityLabel(over ? "Bookmarks" : "Back")
+
+            Button {
+                Feel.tick()
+                tab.forward()
+            } label: {
+                Image(systemName: "chevron.right")
+                    .opacity(tab.canGoForward ? 1 : 0.35)
+                    .frame(width: Metrics.pill, height: Metrics.pill)
+                    .contentShape(Circle())
+            }
+            .disabled(over || !tab.canGoForward)
+            .glass(Circle(), interactive: true, else: Palette.wash)
+            .accessibilityLabel("Forward")
+            .accessibilityHidden(over)
+            .modifier(Handover(t: morph, leaving: true, shrink: 0.3))
         }
+        .buttonStyle(.plain)
         .font(.scaled(17, weight: .medium))
         .foregroundStyle(.primary)
-        .opacity(tab.canGoBack || over ? 1 : 0.35 + 0.65 * Double(morph))
-        .frame(width: Metrics.pill, height: Metrics.pill)
-        .glass(Circle(), interactive: true, else: .clear)
-        .background { if #unavailable(iOS 26.0) { Glass(shape: Circle()) } }
-        .contentShape(Circle())
-        .onTapGesture {
-            if over {
-                bookmarks()
-            } else if tab.canGoBack {
-                Feel.tick()
-                tab.back()
-            }
-        }
-        .accessibilityLabel(morph > 0.5 ? "Bookmarks" : "Back")
-        .accessibilityAddTraits(.isButton)
     }
 }

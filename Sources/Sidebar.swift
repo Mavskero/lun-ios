@@ -5,6 +5,14 @@ import SwiftUI
 // them; Bookmarks and Settings at its foot. The page and the pill sit beside
 // it, as on a narrower screen.
 
+extension EdgeInsets {
+    // Duo can alternate between 82.999… and 83.000… on consecutive layouts.
+    var rounded: EdgeInsets {
+        EdgeInsets(top: top.rounded(), leading: leading.rounded(),
+                   bottom: bottom.rounded(), trailing: trailing.rounded())
+    }
+}
+
 /// The screen, with the sidebar beside it when there's room for one.
 struct Shell: View {
     @ObservedObject var browser: Browser
@@ -14,45 +22,40 @@ struct Shell: View {
     /// and tall enough that it isn't an iPhone on its side.
     static func roomy(_ size: CGSize) -> Bool { size.width >= 700 && size.height >= 500 }
 
-    @State private var roomy = false
     /// Lun's look as the screen has it, the iPhone's or its own: what dark
     /// pages follow (Dusk.dark).
     @Environment(\.colorScheme) private var scheme
 
-    /// Safari's layout on a wide screen (TopBar.swift).
-    private var tabBar: Bool { roomy && prefs.wideLayout == .tabBar }
-    /// The whole screen's safe area, for the top bar.
-    @State private var insets = EdgeInsets()
-
     var body: some View {
-        // Safari's layout: the sidebar, when open, the whole height at the
-        // left; the toolbar (and the row of tabs, while the sidebar is shut)
-        // over the page beside it. Lun's own: the sidebar beside the page
-        // and the pill.
-        HStack(spacing: 0) {
-            if roomy && (tabBar ? prefs.topSidebar : prefs.sidebar) {
-                Sidebar(browser: browser)
-                    .transition(.move(edge: .leading))
-            }
-            VStack(spacing: 0) {
-                if tabBar {
-                    TopBar(browser: browser, insets: insets, sidebar: prefs.topSidebar)
-                        .transition(.move(edge: .top).combined(with: .opacity))
+        // Choose the screen and the bar together on the first layout. Starting
+        // with a narrow page and animating to wide shifted the launch snapshot.
+        GeometryReader { geo in
+            let insets = geo.safeAreaInsets.rounded
+            let roomy = Self.roomy(CGSize(
+                width: geo.size.width + insets.leading + insets.trailing,
+                height: geo.size.height + insets.top + insets.bottom
+            ))
+            let tabBar = roomy && prefs.wideLayout == .tabBar
+            HStack(spacing: 0) {
+                if roomy && (tabBar ? prefs.topSidebar : prefs.sidebar) {
+                    Sidebar(browser: browser)
+                        .transition(.move(edge: .leading))
+                        .zIndex(1)
                 }
-                ContentView(browser: browser, topBar: tabBar)
+                VStack(spacing: 0) {
+                    if tabBar {
+                        TopBar(browser: browser, chrome: browser.chrome, insets: insets, sidebar: prefs.topSidebar)
+                            .transition(.move(edge: .top).combined(with: .opacity))
+                            .zIndex(1)
+                    }
+                    ContentView(browser: browser, topBar: tabBar)
+                }
             }
-        }
-        .animation(Motion.settle, value: prefs.sidebar)
-        .animation(Motion.settle, value: prefs.topSidebar)
-        .animation(Motion.settle, value: tabBar)
-        .onChange(of: tabBar, initial: true) { _, now in browser.topBar = now }
-        .onGeometryChange(for: EdgeInsets.self) { $0.safeAreaInsets } action: { now in
-            // Rounded: the layout's own rounding left it flickering between
-            // 82.99… and 83.00… points, and each change laid the bar out
-            // again, which changed it back (a loop that froze the app).
-            let rounded = EdgeInsets(top: now.top.rounded(), leading: now.leading.rounded(),
-                                     bottom: now.bottom.rounded(), trailing: now.trailing.rounded())
-            if rounded != insets { insets = rounded }
+            .animation(Motion.settle, value: prefs.sidebar)
+            .animation(Motion.settle, value: prefs.topSidebar)
+            .animation(Motion.settle, value: prefs.wideLayout)
+            .onChange(of: roomy, initial: true) { _, now in browser.roomy = now }
+            .onChange(of: tabBar, initial: true) { _, now in browser.topBar = now }
         }
         .onChange(of: scheme, initial: true) { _, now in Dusk.shared.dark = now == .dark }
         // The screen below makes no room for the keyboard by itself (the
@@ -66,16 +69,6 @@ struct Shell: View {
                 if browser.controls != room { browser.controls = room }
             }
             .ignoresSafeArea()
-        }
-        // The whole screen's size, the safe area's bands included.
-        .onGeometryChange(for: CGSize.self) { proxy in
-            CGSize(
-                width: proxy.size.width + proxy.safeAreaInsets.leading + proxy.safeAreaInsets.trailing,
-                height: proxy.size.height + proxy.safeAreaInsets.top + proxy.safeAreaInsets.bottom
-            )
-        } action: { screen in
-            roomy = Self.roomy(screen)
-            browser.roomy = roomy
         }
     }
 }

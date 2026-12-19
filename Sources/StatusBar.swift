@@ -11,23 +11,21 @@ enum StatusBar {
     private static var style: UIStatusBarStyle = .default
     private static var taught: Set<ObjectIdentifier> = []
 
-    /// Light text on a dark colour, dark text on a light one; the system's
-    /// own choice when there's nothing to go by.
+    /// The clock and the row of tabs both sit directly on the page's colour.
+    static func pageScheme(_ colour: UIColor?, scheme: UIUserInterfaceStyle) -> ColorScheme? {
+        guard let colour else { return nil }
+        let resolved = colour.resolvedColor(with: UITraitCollection(userInterfaceStyle: scheme))
+        var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
+        guard resolved.getRed(&r, green: &g, blue: &b, alpha: &a), a > 0.5 else { return nil }
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b < 0.55 ? .dark : .light
+    }
+
     static func follow(_ colour: UIColor?, scheme: UIUserInterfaceStyle) {
-        let next: UIStatusBarStyle
-        if let colour {
-            let resolved = colour.resolvedColor(with: UITraitCollection(userInterfaceStyle: scheme))
-            var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
-            if resolved.getRed(&r, green: &g, blue: &b, alpha: &a), a > 0.5 {
-                let luma = 0.2126 * r + 0.7152 * g + 0.0722 * b
-                next = luma < 0.55 ? .lightContent : .darkContent
-            } else {
-                next = .default
-            }
-        } else {
-            next = .default
+        switch pageScheme(colour, scheme: scheme) {
+        case .dark: style = .lightContent
+        case .light: style = .darkContent
+        default: style = .default
         }
-        style = next
         // Applied every time, not only on a change: the first call can come
         // before the window has its root controller, and a style kept but
         // never applied left the clock dark on a dark page until the next

@@ -100,7 +100,12 @@ struct Sheet: View {
     var body: some View {
         switch layer {
         case .tabs: tabsLayer
-        case .chrome: chromeLayer
+        case .chrome:
+            // The sheet starts *below* a wide toolbar. Its header slides
+            // out of the sheet, never over the toolbar or its tab strip.
+            chromeLayer
+                .clipped()
+                .opacity(away ? 0 : 1)
         }
     }
 
@@ -201,7 +206,7 @@ struct Sheet: View {
             .padding(.horizontal, 14)
             // At the window's corner, clear of its own buttons there; beside
             // the sidebar, nothing to clear.
-            .padding(.leading, browser.roomy && prefs.sidebar ? 0 : browser.controls)
+            .padding(.leading, browser.topBar || (browser.roomy && prefs.sidebar) ? 0 : browser.controls)
             .padding(.bottom, 10)
             .frame(maxWidth: .infinity)
             .contentShape(Rectangle())
@@ -394,6 +399,7 @@ struct Sheet: View {
                             Feel.tick()
                             withAnimation(Motion.bouncy) { browser.close(tab) }
                         } menu: { AnyView(menu(for: tab)) }
+                        .onDisappear { frames(tab.id, .zero) }
                         // Every other card moves with the page, as if the
                         // page were one card seen up close: the rest were
                         // there all along, out of the frame, and come into it
@@ -424,8 +430,9 @@ struct Sheet: View {
             // Under the buttons along the top, and down to the pins' floor.
             .contentMargins(.top, topRoom + 4, for: .scrollContent)
             .contentMargins(.bottom, footRoom + 8, for: .scrollContent)
-            // Cards moving with the page run past the grid's edges.
-            .scrollClipDisabled()
+            // Cards can run under the clock on a phone, but on the
+            // inner display the toolbar and sidebar own those edges.
+            .scrollClipDisabled(!browser.topBar)
             .onScrollGeometryChange(for: CGFloat.self) { $0.contentSize.height } action: { _, tall in
                 if abs(tall - gridContent) > 0.5 { gridContent = tall }
             }
@@ -739,10 +746,13 @@ struct Sheet: View {
             } label: { Label("Recently Closed", systemImage: "clock.arrow.circlepath") }
             // Where people look for it on a wide screen once it's hidden.
             if browser.roomy {
+                let visible = browser.topBar ? prefs.topSidebar : prefs.sidebar
                 Button {
-                    withAnimation(Motion.settle) { prefs.sidebar.toggle() }
+                    withAnimation(Motion.settle) {
+                        if browser.topBar { prefs.topSidebar.toggle() } else { prefs.sidebar.toggle() }
+                    }
                 } label: {
-                    Label(prefs.sidebar ? "Hide Sidebar" : "Show Sidebar", systemImage: "sidebar.left")
+                    Label(visible ? "Hide Sidebar" : "Show Sidebar", systemImage: "sidebar.left")
                 }
             }
             Divider()
@@ -1116,16 +1126,8 @@ struct Sheet: View {
                 }
                 .background(Palette.ground)
                 .clipped()
-            } else if tab.isBlank {
-                Palette.wash.overlay {
-                    Image(systemName: "plus")
-                        .font(.scaled(22, weight: .light))
-                        .foregroundStyle(Palette.muted)
-                }
             } else {
-                Palette.wash.overlay {
-                    Mark(icon: tab.icon, letter: tab.letter, size: 34)
-                }
+                CardPlaceholder(tab: tab, large: false)
             }
         }
 
@@ -1228,12 +1230,8 @@ struct Sheet: View {
                     .frame(width: width, height: height, alignment: .top)
                     .background(Palette.ground)
                     .clipped()
-            } else if tab.isBlank {
-                Palette.wash.overlay {
-                    Image(systemName: "plus").font(.scaled(26, weight: .light)).foregroundStyle(Palette.muted)
-                }
             } else {
-                Palette.wash.overlay { Mark(icon: tab.icon, letter: tab.letter, size: 40) }
+                CardPlaceholder(tab: tab, large: true)
             }
         }
     }
@@ -1297,6 +1295,30 @@ struct Sheet: View {
             }
             .contentShape(.hoverEffect, RoundedRectangle(cornerRadius: 12, style: .continuous))
             .hoverEffect(.highlight)
+        }
+    }
+}
+
+/// A new tab or a page with no snapshot yet, at rest and in motion.
+struct CardPlaceholder: View {
+    let tab: Tab
+    var large: Bool
+    var scale: CGFloat = 1
+    var opacity: Double = 1
+
+    var body: some View {
+        Palette.wash.overlay {
+            Group {
+                if tab.isBlank {
+                    Image(systemName: "plus")
+                        .font(.scaled(large ? 26 : 22, weight: .light))
+                        .foregroundStyle(Palette.muted)
+                } else {
+                    Mark(icon: tab.icon, letter: tab.letter, size: large ? 40 : 34)
+                }
+            }
+            .scaleEffect(scale)
+            .opacity(opacity)
         }
     }
 }

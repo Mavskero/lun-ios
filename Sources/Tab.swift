@@ -93,12 +93,12 @@ final class Tab: NSObject, ObservableObject, Identifiable {
     /// names for itself, else its background. A darkened page's own
     /// colours are the light ones it was made in, so its ground stands
     /// there for all of them (Dusk.underPage).
-    var behindClock: UIColor? { dusked ? ground : edge ?? tint ?? ground }
+    var behindClock: UIColor? { wakeGround ?? (dusked ? ground : edge ?? tint ?? ground) }
 
     /// The colour of a Duo's rail beside the page: the page's own background,
     /// as Safari does there, steady as the page scrolls; not its top bar,
     /// which made a white page's rail black.
-    var railColour: UIColor? { dusked ? ground : ground ?? tint }
+    var railColour: UIColor? { wakeGround ?? (dusked ? ground : ground ?? tint) }
 
     /// Darkened by Lun, as its page last said (see Dusk.swift).
     @Published var dusked = false
@@ -155,7 +155,9 @@ final class Tab: NSObject, ObservableObject, Identifiable {
     private(set) var pending: URL?
     /// Woken and not drawn yet: its picture stays over the page until the
     /// page has something to show, so waking a tab never flashes white.
-    @Published private(set) var waking = false
+    @Published private(set) var wakeGround: UIColor?
+    var waking: Bool { wakeGround != nil }
+    private var wakeToken = 0
 
     var isBlank: Bool { address == nil }
 
@@ -234,7 +236,6 @@ final class Tab: NSObject, ObservableObject, Identifiable {
                 MainActor.assumeIsolated {
                     guard let self else { return }
                     self.progress = self.web.estimatedProgress
-                    if self.waking, self.progress >= 0.6 { self.waking = false }
                     // The top's colour as soon as there's a top, not once
                     // the last ad has loaded (it took seconds).
                     if self.progress >= 0.3 { self.readEdge(force: false) }
@@ -245,7 +246,6 @@ final class Tab: NSObject, ObservableObject, Identifiable {
                     guard let self else { return }
                     self.loading = self.web.isLoading
                     if !self.loading {
-                        self.waking = false
                         self.readGround()
                         self.readEdge()
                     }
@@ -283,6 +283,7 @@ final class Tab: NSObject, ObservableObject, Identifiable {
 
     @discardableResult
     func go(to url: URL) -> WKNavigation? {
+        endWake()
         pending = nil
         address = url
         title = ""
@@ -321,7 +322,12 @@ final class Tab: NSObject, ObservableObject, Identifiable {
         }
         guard let url = pending else { return }
         pending = nil
-        waking = snapshot != nil
+        // WebKit initially reports the empty view's background. The rail,
+        // clock and page must all start on the saved page's paper instead.
+        // Without a JPEG, keep the launch screen's paper. Resolve it now
+        // so applying Lun's own appearance won't flash the opposite tone.
+        wakeGround = snapshot.flatMap(Snapshots.paper)
+            ?? UIColor.systemBackground.resolvedColor(with: UIScreen.main.traitCollection)
         if let kept {
             self.kept = nil
             web.interactionState = kept
@@ -330,6 +336,41 @@ final class Tab: NSObject, ObservableObject, Identifiable {
         } else {
             web.load(URLRequest(url: url))
         }
+    }
+
+    /// A network progress value can precede the first painted frame by
+    /// seconds. Keep the launch picture through layout and a paint, then
+    /// replace it and the rail in a single update. A superseded document
+    /// must never dismiss a newer one's cover.
+    func revealAfterPaint() {
+        guard waking else { return }
+        // Switch WebKit back to opaque *under* the launch picture. Its
+        // under-page colour can still be the empty view's black for a
+        // couple of frames after changing isOpaque.
+        web.isOpaque = true
+        wakeToken += 1
+        let token = wakeToken
+        let reveal: @MainActor @Sendable () -> Void = { [weak self] in
+            guard let self, self.waking, self.wakeToken == token else { return }
+            self.readGround()
+            self.endWake()
+        }
+        web.callAsyncJavaScript("""
+            if (document.readyState === 'loading') {
+                await new Promise(done => document.addEventListener('DOMContentLoaded', done, { once: true }));
+            }
+            await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(() => done())));
+            """, arguments: [:], in: nil, in: .defaultClient) { result in
+                if case .success = result { reveal() }
+            }
+        // PDF, disabled scripting or a suspended frame callback.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2, execute: reveal)
+    }
+
+    func endWake() {
+        guard waking else { return }
+        wakeToken += 1
+        wakeGround = nil
     }
 
     /// What's at the top of the page, asked of the page: the first element
@@ -379,12 +420,25 @@ final class Tab: NSObject, ObservableObject, Identifiable {
 
     /// The colour the page is painted, read once it has drawn.
     func readGround() {
-        let colour = web.underPageBackgroundColor
-        if colour != ground { ground = colour }
+        // While restoring, use the snapshot's paper until WebKit is done
+        // choosing the new document's colour, even if the page is already
+        // interactive and still waiting for images or third-party scripts.
+        if let wakeGround, snapshot != nil, web.isLoading {
+            if ground != wakeGround { ground = wakeGround }
+            return
+        }
+        let colour = web.underPageBackgroundColor?.resolvedColor(with: web.traitCollection)
+        let paper = Self.pageGround(colour, previous: wakeGround ?? ground)
+        if paper != ground { ground = paper }
+    }
+
+    static func pageGround(_ colour: UIColor?, previous: UIColor?) -> UIColor? {
+        guard let colour, colour.cgColor.alpha >= 0.99 else { return previous }
+        return colour
     }
 
     func reload() { web.reload() }
-    func stop() { web.stopLoading() }
+    func stop() { endWake(); web.stopLoading() }
 
     private func pulled() {
         #if DEBUG
@@ -435,6 +489,7 @@ final class Tab: NSObject, ObservableObject, Identifiable {
     /// keeps showing the page live, at its place on screen, whatever scale
     /// or offset it is given — the card that looked "re-laid out".)
     func snap(_ done: @escaping @MainActor (UIImage?) -> Void) {
+        guard !waking else { done(snapshot); return }
         guard !isBlank, web.window != nil, web.bounds.width > 0 else {
             done(nil)
             return
@@ -501,7 +556,7 @@ final class Tab: NSObject, ObservableObject, Identifiable {
         // A page that hasn't drawn yet is see-through (no white flash in
         // the dark, see init): pictured as it is, its card came out black.
         // Until it draws, the last picture stands, or the page's ground.
-        if !web.isOpaque, let snapshot { return snapshot }
+        if waking || !web.isOpaque, let snapshot { return snapshot }
         let format = UIGraphicsImageRendererFormat()
         format.opaque = true
         let drawn = web.isOpaque
@@ -609,16 +664,40 @@ enum Snapshots {
         return image
     }
 
+    private static func sample(_ image: UIImage, side: Int, quality: CGInterpolationQuality) -> [UInt8]? {
+        guard let cg = image.cgImage else { return nil }
+        var pixels = [UInt8](repeating: 0, count: side * side * 4)
+        let drawn = pixels.withUnsafeMutableBytes { buffer in
+            guard let context = CGContext(data: buffer.baseAddress, width: side, height: side, bitsPerComponent: 8,
+                                          bytesPerRow: side * 4, space: CGColorSpaceCreateDeviceRGB(),
+                                          bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return false }
+            context.interpolationQuality = quality
+            context.draw(cg, in: CGRect(x: 0, y: 0, width: side, height: side))
+            return true
+        }
+        return drawn ? pixels : nil
+    }
+
+    /// Sample both margins, ignoring isolated text, pictures and the
+    /// header. Older snapshots have no separate colour metadata.
+    static func paper(_ image: UIImage) -> UIColor? {
+        let side = 24
+        guard let pixels = sample(image, side: side, quality: .none) else { return nil }
+        func median(_ channel: Int) -> CGFloat {
+            var values = [UInt8]()
+            for row in 2..<(side - 2) {
+                values.append(pixels[row * side * 4 + channel])
+                values.append(pixels[((row + 1) * side - 1) * 4 + channel])
+            }
+            values.sort()
+            return CGFloat(values[values.count / 2]) / 255
+        }
+        return UIColor(red: median(0), green: median(1), blue: median(2), alpha: 1)
+    }
+
     /// Black all over, as only a page that hadn't drawn is.
     private static func blank(_ image: UIImage) -> Bool {
-        guard let cg = image.cgImage else { return false }
-        let side = 8
-        var pixels = [UInt8](repeating: 0, count: side * side * 4)
-        guard let context = CGContext(data: &pixels, width: side, height: side, bitsPerComponent: 8,
-                                      bytesPerRow: side * 4, space: CGColorSpaceCreateDeviceRGB(),
-                                      bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return false }
-        context.interpolationQuality = .low
-        context.draw(cg, in: CGRect(x: 0, y: 0, width: side, height: side))
+        guard let pixels = sample(image, side: 8, quality: .low) else { return false }
         return stride(from: 0, to: pixels.count, by: 4).allSatisfy {
             pixels[$0] < 4 && pixels[$0 + 1] < 4 && pixels[$0 + 2] < 4
         }
