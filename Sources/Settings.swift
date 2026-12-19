@@ -280,10 +280,6 @@ struct Settings: View {
     }
 }
 
-/// Search as the iPhone's browser, once Apple lets it be one: whether it is,
-/// and the way to the system's own switch (an app can't set itself).
-/// Hidden until the build carries the default browser entitlement, which
-/// is when iOS lists Search at all.
 /// Where the stronger lists are at: being made, made (when, and how many
 /// rules), or not made, with the way to try again.
 struct ListsStatus: View {
@@ -309,6 +305,7 @@ struct ListsStatus: View {
 struct DefaultBrowserSection: View {
     @State private var status: Bool?
     @Environment(\.scenePhase) private var phase
+    private var shouldRemind: Bool { status == false && !DefaultBrowser.sideStoreBuild }
 
     var body: some View {
         if DefaultAsk.shown {
@@ -316,17 +313,21 @@ struct DefaultBrowserSection: View {
                 Button {
                     DefaultBrowser.openSettings()
                 } label: {
-                    if status == false { reminder } else { row }
+                    if shouldRemind { reminder } else { row }
                 }
                 // While Lun isn't the default, the row wears the aura: a
                 // reminder at the edge of the eye, not a banner.
-                .listRowBackground(status == false ? AnyView(Aura()) : AnyView(Color(uiColor: .secondarySystemGroupedBackground)))
+                .listRowBackground(shouldRemind ? AnyView(Aura()) : AnyView(Color(uiColor: .secondarySystemGroupedBackground)))
             } footer: {
                 if status == true {
                     Text("Links you tap in other apps open here.")
+                } else if DefaultBrowser.sideStoreBuild {
+                    Text("Choose Lun under Browser App in Settings. Lun only appears if the signing profile includes Apple's default browser entitlement.")
                 }
             }
-            .task(id: phase) { status = DefaultAsk.status() }
+            .task(id: phase) {
+                if phase == .active, let current = DefaultAsk.status() { status = current }
+            }
         }
     }
 
@@ -372,9 +373,15 @@ struct DefaultBrowserSection: View {
 }
 
 enum DefaultBrowser {
-    /// This build may be the default browser: it carries the entitlement.
-    /// Built with DEFAULT_BROWSER, which goes with the web-browser entitlement
-    /// (see CHECKLIST.md): the two are switched on together.
+    // SideStore may remove the entitlement on re-signing. Keep the link to
+    // Settings available without prompting people to select a missing app.
+    #if SIDESTORE
+    static let sideStoreBuild = true
+    #else
+    static let sideStoreBuild = false
+    #endif
+
+    /// The build requests browser support. iOS checks the installed signature.
     static var eligible: Bool {
         #if DEFAULT_BROWSER
         return true
@@ -394,12 +401,13 @@ enum DefaultBrowser {
 
     /// Settings, at the list of default apps where it can.
     static func openSettings() {
-        let address: String
-        if #available(iOS 18.3, *) {
-            address = UIApplication.openDefaultApplicationsSettingsURLString
-        } else {
-            address = UIApplication.openSettingsURLString
+        Task { @MainActor in
+            if #available(iOS 18.3, *),
+               let url = URL(string: UIApplication.openDefaultApplicationsSettingsURLString),
+               await UIApplication.shared.open(url) { return }
+            if let url = URL(string: UIApplication.openSettingsURLString) {
+                await UIApplication.shared.open(url)
+            }
         }
-        if let url = URL(string: address) { UIApplication.shared.open(url) }
     }
 }

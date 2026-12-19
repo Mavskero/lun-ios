@@ -1,9 +1,17 @@
 # Third-party notices
 
-Lun for iPhone is MIT licensed (see [LICENSE](LICENSE)). One part of the app
-is another project's, unchanged, under its own license: autoconsent, below.
+Lun for iPhone is MIT licensed (see [LICENSE](LICENSE)). The following
+components are distributed under their own licenses.
 
 ## In the app
+
+### Dark Reader
+
+The optional Dark Reader Dynamic engine uses Dark Reader 4.9.135 from
+[npm](https://www.npmjs.com/package/darkreader/v/4.9.135), published by
+[Dark Reader](https://github.com/darkreader/darkreader) under the MIT
+license. The app includes the original darkreader.js and its license
+(Sources/DarkReader/darkreader-LICENSE.txt).
 
 ### autoconsent
 

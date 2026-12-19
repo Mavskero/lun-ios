@@ -413,6 +413,7 @@ struct EdgeBackInstaller: UIViewRepresentable {
             handle: { [weak back] pan in back?.drag(pan) }
         )
         window.addGestureRecognizer(pan)
+        window.addGestureRecognizer(VideoSeekPan())
         window.addGestureRecognizer(SwipeTapGuard())
         EdgeBackTouchCounter.install(on: window)
         objc_setAssociatedObject(window, &key, back, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)

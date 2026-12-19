@@ -948,6 +948,7 @@ extension Browser: WKNavigationDelegate, WKUIDelegate {
     /// The page's process ended (iOS took its memory back while Search sat
     /// in the background): the page comes back where it was, history and all.
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+        VideoSeek.shared.forget(webView)
         if let tab = tabs.first(where: { $0.web === webView }), tab.id == activeID {
             webView.reload()
         } else if let tab = tabs.first(where: { $0.web === webView }) {
@@ -1000,6 +1001,7 @@ extension Browser: WKNavigationDelegate, WKUIDelegate {
 
     /// The site's text size and hidden bits, as soon as the page is its own.
     func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) {
+        VideoSeek.shared.forget(webView)
         guard let tab = tabs.first(where: { $0.web === webView }) else { return }
         // A page came: no more tries at it, and the page that said it was
         // being tried goes (DNSRetry).
@@ -1012,6 +1014,7 @@ extension Browser: WKNavigationDelegate, WKUIDelegate {
             webView.underPageBackgroundColor = nil
         }
         tab.duskNative = nil
+        tab.duskOverride = nil
         apply(Sites.shared.prefs(tab.address), to: tab)
         tab.readGround()
         tab.readEdge(force: false)

@@ -699,6 +699,7 @@ enum DuskColours {
       // is told, and puts the filter where the colours were in the same go.
       var giveUp = function (gone) {
         unwatch();
+        lifetime.abort();
         classes.disconnect();
         if (head) head.disconnect();
         quietly(function () { own().forEach(function (s) { s.disabled = true; }); });
@@ -842,7 +843,7 @@ enum DuskColours {
         observers.push(o);
       };
 
-      var head = null;
+      var head = null, lifetime = new AbortController();
       var start = function (ready) {
         if (started) return;
         started = true;
@@ -860,7 +861,9 @@ enum DuskColours {
           });
           head.observe(doc.head, { childList: true, subtree: true, characterData: true });
         }
-        if (doc.readyState !== 'complete') addEventListener('load', function () { wake(); refresh(); if (showing) paint([doc.body]); }, { once: true });
+        if (doc.readyState !== 'complete') addEventListener('load', function () {
+          wake(); refresh(); if (showing) paint([doc.body]);
+        }, { once: true, signal: lifetime.signal });
         refresh();
         // A <link> is only a sheet once it has loaded, and a picture can
         // only be looked at once it has.
@@ -868,7 +871,7 @@ enum DuskColours {
           if (over) return;
           if (e.target.nodeName === 'LINK') refresh();
           if (e.target.nodeName === 'IMG') lookAt(e.target);
-        }, true);
+        }, { capture: true, signal: lifetime.signal });
       };
 
       var own = function () {
@@ -879,6 +882,11 @@ enum DuskColours {
 
       return {
         start: start,
+        dispose: function () {
+          over = true;
+          onReady = null;
+          giveUp([]);
+        },
         ready: function () { return readyAt > 0 && !over; },
         started: function () { return started; },
         showing: function () { return showing; },

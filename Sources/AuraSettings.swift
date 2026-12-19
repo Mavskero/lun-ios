@@ -7,6 +7,7 @@ import SwiftUI
 /// once.
 struct AppearancePage: View {
     @ObservedObject var prefs: Prefs
+    @ObservedObject private var dusk = Dusk.shared
     @Environment(\.colorScheme) private var scheme
     /// Custom picked while what's worn is still a ready-made gradient: its
     /// colours match one until the first change, so the choice alone can't
@@ -56,14 +57,16 @@ struct AppearancePage: View {
                 CustomGradientSections(prefs: prefs)
             }
 
-            // Dark pages (Dusk.swift) do nothing while Lun is light: shown
-            // then only while on, so it can always be turned off.
-            if prefs.look != .light || prefs.darkensPages {
-                Section {
-                    Toggle("Darken pages that stay light", isOn: $prefs.darkensPages).tint(.green)
-                } footer: {
-                    Text("While Lun is dark, pages with no dark look of their own are darkened too. Sites with one already follow it. Switch it for one site in This site.")
+            Section {
+                Toggle("Darken pages that stay light", isOn: $prefs.darkensPages).tint(.green)
+                if prefs.darkensPages {
+                    Picker("Dark mode engine", selection: $dusk.engine) {
+                        Text(verbatim: "Lun").tag(Dusk.Engine.lun)
+                        Text(verbatim: "Dark Reader Dynamic").tag(Dusk.Engine.darkReader)
+                    }
                 }
+            } footer: {
+                Text("While Lun is dark, pages with no dark look of their own are darkened too. Sites with one already follow it. Switch it for one site in This site.")
             }
         }
         .navigationTitle("Appearance")

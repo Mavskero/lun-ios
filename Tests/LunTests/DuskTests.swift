@@ -1,4 +1,5 @@
 import XCTest
+import WebKit
 @testable import Lun
 
 // Dark pages (Dusk.swift): which pages get the script, what a site's switch
@@ -40,6 +41,64 @@ final class DuskTests: XCTestCase {
         Dusk(store: store).on = true
         XCTAssertTrue(store.bool(forKey: "pages.dusk"))
         XCTAssertTrue(Dusk(store: store).on)
+    }
+
+    func testEngineChoicePersistsAndSharesTheLightPagePolicy() throws {
+        let dusk = dusk()
+        dusk.saw("example.com", dark: false)
+        XCTAssertEqual(dusk.engine, .lun)
+        XCTAssertFalse(dusk.update(for: "example.com").contains("Dark Reader v"))
+        let revision = dusk.revision
+        dusk.engine = .darkReader
+        dusk.engine = .darkReader
+        XCTAssertEqual(dusk.revision, revision + 1)
+        XCTAssertEqual(Dusk(store: store).engine, .darkReader)
+        XCTAssertTrue(dusk.update(for: "example.com").contains("Dark Reader v"))
+        dusk.saw("dark.example", dark: true)
+        XCTAssertNil(dusk.script(for: "dark.example"))
+        dusk.choose(false, for: "example.com", native: false)
+        XCTAssertNil(dusk.script(for: "example.com"))
+        dusk.dark = false
+        XCTAssertNil(dusk.script(for: "light.example", light: true))
+        store.set("unknown", forKey: "pages.dusk.engine")
+        XCTAssertEqual(Dusk(store: store).engine, .lun)
+    }
+
+    func testDarkReaderChangesLiveStylesAndSwitchesWithoutReloading() async throws {
+        let dusk = dusk()
+        dusk.engine = .darkReader
+        dusk.saw("light.example", dark: false)
+        let config = WKWebViewConfiguration()
+        config.userContentController.addUserScript(WKUserScript(
+            source: dusk.update(for: "light.example"), injectionTime: .atDocumentStart, forMainFrameOnly: false, in: Dusk.world))
+        let web = WKWebView(frame: CGRect(x: 0, y: 0, width: 390, height: 700), configuration: config)
+        web.overrideUserInterfaceStyle = .dark
+        let window = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.flatMap(\.windows).first
+        window?.insertSubview(web, at: 0)
+        defer { web.removeFromSuperview() }
+        func check(_ expression: String) async throws {
+            for _ in 0..<80 {
+                if (try? await web.evaluateJavaScript(expression, in: nil, contentWorld: Dusk.world)) as? Bool == true { return }
+                try await Task.sleep(for: .milliseconds(40))
+            }
+            let state = try? await web.evaluateJavaScript("window.__lunDusk?.state()", in: nil, contentWorld: Dusk.world)
+            XCTFail("Timed out waiting for \(expression), state \(String(describing: state))")
+        }
+        web.loadHTMLString("<!doctype html><style>body{background:white;color:black}</style><body>Sample</body>",
+                           baseURL: URL(string: "https://light.example/"))
+        try await check("document.body && DarkReader.isEnabled() && getComputedStyle(document.body).backgroundColor !== 'rgb(255, 255, 255)'")
+        let isolated = try await web.evaluateJavaScript("typeof window.DarkReader === 'undefined'")
+        XCTAssertEqual(isolated as? Bool, true)
+        _ = try await web.evaluateJavaScript("document.body.insertAdjacentHTML('beforeend','<div id=live style=\"background:white\">New</div>')")
+        try await check("getComputedStyle(document.getElementById('live')).backgroundColor !== 'rgb(255, 255, 255)'")
+        dusk.engine = .lun
+        _ = try await web.evaluateJavaScript(dusk.update(for: "light.example"), in: nil, contentWorld: Dusk.world)
+        try await check("!DarkReader.isEnabled() && !document.querySelector('.darkreader') && __lunDusk.state().mode === 'colours'")
+        dusk.engine = .darkReader
+        _ = try await web.evaluateJavaScript(dusk.update(for: "light.example"), in: nil, contentWorld: Dusk.world)
+        try await check("DarkReader.isEnabled() && __lunDusk.state().mode === 'darkReader' && getComputedStyle(document.documentElement).filter === 'none'")
+        _ = try await web.evaluateJavaScript(Dusk.letGo, in: nil, contentWorld: Dusk.world)
+        try await check("!DarkReader.isEnabled() && !document.querySelector('.darkreader') && getComputedStyle(document.body).backgroundColor === 'rgb(255, 255, 255)'")
     }
 
     func testNothingWhileOffOrWhileLunIsLight() {

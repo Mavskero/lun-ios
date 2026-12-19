@@ -634,6 +634,22 @@
         }
       }
     },
+    "Choose Lun under Browser App in Settings. Lun only appears if the signing profile includes Apple's default browser entitlement.": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisissez Lun comme navigateur dans Réglages. Lun apparaît uniquement si le profil de signature inclut l’autorisation de navigateur par défaut accordée par Apple."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在系统设置的「浏览器 App」中选择 Lun。只有重签使用的描述文件包含 Apple 授予的默认浏览器权限，列表中才会显示 Lun。"
+          }
+        }
+      }
+    },
     "Default browser app": {
       "localizations": {
         "fr": {
@@ -1414,6 +1430,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "深色"
+          }
+        }
+      }
+    },
+    "Dark mode engine": {
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Moteur du mode sombre"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "深色模式引擎"
           }
         }
       }
@@ -4488,13 +4520,13 @@
         }
       }
     },
-    "As Android's Back: swipe in from the left or right edge of the screen to put the keyboard away, close a sheet, a menu or the sidebar, go back a page, or close a tab a page opened and return to the one that opened it. With nowhere left to go, one more swipe within 3 seconds leaves Lun. Widths are set per edge and per screen (the inner screen is the open Duo's, and iPad's); the inner screen's left edge starts 40% wider for a case's rim. While a slider moves, the edge shows the strip. The trigger distance is how far in a swipe goes before letting go goes back.": {
+    "Swipe in from the left or right edge of the screen to put the keyboard away, close a sheet, a menu or the sidebar, go back a page, or close a tab a page opened and return to the one that opened it. While a page is loading, swipe once to stop loading and again to go back. With nowhere left to go, one more swipe within 3 seconds leaves Lun. Widths are set per edge and per screen (the inner screen is the open Duo's, and iPad's). The inner screen's left edge starts 40% wider for a case's rim. While a slider moves, the edge shows the strip. The trigger distance is how far in a swipe goes before letting go goes back.": {
       "extractionState": "manual",
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "与 Android 的返回手势一样，从屏幕左侧或右侧边缘向内滑动，可收起键盘、关闭面板、菜单或侧边栏，或返回上一页。如果当前标签页由其他标签页打开，还可将其关闭并返回原标签页。无法再返回时，3 秒内再滑一次即可退出 Lun。\n\n外屏和内屏左右两侧的滑动区域宽度均可单独设置。展开的 Duo 和 iPad 使用内屏设置。为给保护壳边框留出空间，内屏左侧的滑动区域默认加宽 40%。拖动滑块时，屏幕边缘会显示对应区域。向内滑动达到触发距离后，松手即可返回。"
+            "value": "与 Android 的返回手势一样，从屏幕左侧或右侧边缘向内滑动，可收起键盘、关闭面板、菜单或侧边栏，或返回上一页。网页加载时，第一次侧滑只停止加载，再滑一次才返回。如果当前标签页由其他标签页打开，还可将其关闭并返回原标签页。无法再返回时，3 秒内再滑一次即可退出 Lun。\n\n外屏和内屏左右两侧的滑动区域宽度均可单独设置。展开的 Duo 和 iPad 使用内屏设置。为给保护壳边框留出空间，内屏左侧的滑动区域默认加宽 40%。拖动滑块时，屏幕边缘会显示对应区域。向内滑动达到触发距离后，松手即可返回。"
           }
         }
       }

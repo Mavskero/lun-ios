@@ -1,0 +1,2 @@
+# Keep the npm distribution byte-for-byte, including its CRLF endings.
+Sources/DarkReader/darkreader.js -text whitespace=cr-at-eol linguist-vendored

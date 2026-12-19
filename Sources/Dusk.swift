@@ -35,6 +35,16 @@ final class Dusk: ObservableObject {
 
     private let store: UserDefaults
 
+    enum Engine: String { case lun, darkReader }
+
+    @Published var engine: Engine {
+        didSet {
+            guard engine != oldValue else { return }
+            store.set(engine.rawValue, forKey: "pages.dusk.engine")
+            revision += 1
+        }
+    }
+
     /// Settings › Appearance. Off, pages get nothing at all. The Mac's key.
     var on: Bool {
         didSet {
@@ -66,6 +76,7 @@ final class Dusk: ObservableObject {
     init(store: UserDefaults = Store.settings) {
         self.store = store
         on = store.bool(forKey: "pages.dusk")
+        engine = store.string(forKey: "pages.dusk.engine").flatMap(Engine.init(rawValue:)) ?? .lun
         sites = store.dictionary(forKey: "dusk.sites") as? [String: Bool] ?? [:]
     }
 
@@ -114,7 +125,7 @@ final class Dusk: ObservableObject {
     /// now was just seen to be, for a private tab, which keeps nothing.
     func script(for host: String?, light: Bool = false) -> String? {
         guard let host, wanted(host) || light && on && dark && sites[host] != false else { return nil }
-        return Dusk.page(config(for: host, light: light))
+        return page(config(for: host, light: light))
     }
 
     /// For the page up now: taking it over, or letting it go.
@@ -129,7 +140,7 @@ final class Dusk: ObservableObject {
 
     /// A private tab's switch: this page, whatever it measured, kept nowhere.
     func forced(for host: String, _ on: Bool) -> String {
-        on ? Dusk.page(config(for: host, chosen: true)) : "window.__lunDusk && window.__lunDusk.force(false)"
+        on ? page(config(for: host, chosen: true)) : "window.__lunDusk && window.__lunDusk.force(false)"
     }
 
     /// Only the one site's answers, never the list of every site switched
@@ -140,6 +151,7 @@ final class Dusk: ObservableObject {
         let mode = store.string(forKey: "dusk.mode") ?? "colours"
         let known: Bool? = light ? false : seen[host]
         let config: [String: Any] = ["on": true, "host": host, "mode": mode, "filter": Dusk.filters(host),
+                                     "engine": engine.rawValue,
                                      "choice": (chosen ?? sites[host]).map { $0 as Any } ?? NSNull(),
                                      "known": known.map { $0 as Any } ?? NSNull()]
         guard let data = try? JSONSerialization.data(withJSONObject: config),
@@ -202,8 +214,24 @@ final class Dusk: ObservableObject {
         return lit * 2 < there
     }
 
-    private static func page(_ config: String) -> String {
-        "(\(whole))(\(config));"
+    // The library and its API live only in the isolated Dusk world. Leave
+    // it out of the default path entirely, including the first file read.
+    private static let reader: String = {
+        guard let url = Bundle.main.url(forResource: "darkreader", withExtension: "js"),
+              let library = try? String(contentsOf: url, encoding: .utf8) else { return "" }
+        return """
+        if (!window.DarkReader && (window === window.top || innerWidth * innerHeight >= 40 * 40)) {
+          try {
+            \(library)
+            DarkReader.setFetchMethod(window.fetch.bind(window));
+          } catch (_) { window.DarkReader = null; }
+        }
+        """
+    }()
+
+    private func page(_ config: String) -> String {
+        let library = engine == .darkReader ? Self.reader : ""
+        return "\(library)\n(\(Self.whole))(\(config));"
     }
 
     /// The page script with the colour engine in its place (see DuskColours.swift).
@@ -260,7 +288,9 @@ final class Dusk: ObservableObject {
       var sheet = new CSSStyleSheet();
       // The page in its own colours, made dark: null where the browser
       // can't, or where it is kept to the filter by hand.
-      var paint = config.mode === 'filter' ? null : (/*COLOURS*/)(doc, [sheet]), gaveUp = null;
+      var makeColours = (/*COLOURS*/);
+      var reader = config.engine === 'darkReader' && !!window.DarkReader, dynamic = false;
+      var paint = reader || config.mode === 'filter' ? null : makeColours(doc, [sheet]), gaveUp = null;
       // Whether the filter is what shows now: until the colours are ready,
       // and on its own without them.
       var filtering = false, written = '';
@@ -291,6 +321,44 @@ final class Dusk: ObservableObject {
       var apply = function () {
         var was = shown;
         shown = wanted();
+        // Retire the previous renderer before starting the next one. The
+        // native observer must never build twins of Dark Reader's sheets.
+        var useReader = config.on ? config.engine === 'darkReader' && !!window.DarkReader : reader;
+        if (dynamic && (!useReader || !shown)) {
+          DarkReader.disable();
+          dynamic = false;
+        }
+        if (reader !== useReader) {
+          if (paint) paint.dispose();
+          paint = null;
+          gaveUp = null;
+          scanned = false;
+          reader = useReader;
+          if (reader) {
+            classes.disconnect();
+            kept.disconnect();
+            keptUntil = 0;
+            classWatch = filtering = false;
+            if (written) sheet.replaceSync(written = '');
+          } else {
+            if (config.mode !== 'filter') paint = makeColours(doc, [sheet]);
+            watchKept();
+          }
+        }
+        if (reader) {
+          if (shown && !dynamic) {
+            try {
+              DarkReader.enable({ engine: 'dynamicTheme', mode: 1 });
+              dynamic = true;
+            } catch (_) {
+              try { DarkReader.disable(); } catch (_) {}
+              config.engine = 'lun';
+              return apply();
+            }
+          }
+          tell();
+          return;
+        }
         // The colours gave up on a page whose styles never settle (see
         // DuskColours): it is the filter's from here on, as where the browser
         // can't do colours. Turned over, a site's own dark look comes out
@@ -624,6 +692,7 @@ final class Dusk: ObservableObject {
         });
       }), keptUntil = 0;
       var watchKept = function () {
+        if (reader) return;
         var fresh = !keptUntil;
         keptUntil = performance.now() + 10000;
         if (!fresh) return;
@@ -691,7 +760,7 @@ final class Dusk: ObservableObject {
         if (shown && scanned && el.tagName === 'IMG') gather(el);
       }, true);
       addEventListener('load', function () {
-        if (shown) everything();
+        if (shown && !reader) everything();
         // Under the filter, once more for what came late; in the colours,
         // what comes late is taken as it comes (see gather).
         setTimeout(function () { if (shown && filtering) everything(); }, 2000);
@@ -729,7 +798,7 @@ final class Dusk: ObservableObject {
       var step = function () {
         waiting = false;
         if (!ready()) { soon(); return; }
-        if (doc.body !== watchedBody && !paint) {
+        if (doc.body !== watchedBody && !paint && !reader) {
           watchedBody = doc.body;
           watchTheme(watchedBody);
         }
@@ -741,7 +810,7 @@ final class Dusk: ObservableObject {
         // writing light, so a site that turns to its own dark look, or an
         // app that draws itself dark after its first frame, looks as it
         // should without it; its next page is measured afresh.
-        if (paint && paint.showing()) { apply(); return; }
+        if (dynamic || paint && paint.showing()) { apply(); return; }
         themed = false;
         measure();
         apply();
@@ -764,7 +833,7 @@ final class Dusk: ObservableObject {
       };
       // Only the filter needs it: turned over, a site's own dark look comes
       // out light.
-      if (!paint) watchTheme(root);
+      if (!paint && !reader) watchTheme(root);
       // And a page that draws itself after it loads, as an app does: its
       // look is only there once it has drawn. Watched until a few seconds
       // after the load, when it has.
@@ -791,13 +860,13 @@ final class Dusk: ObservableObject {
         again: function () {
           if (paint) paint.again();
           watchKept();
-          if (shown) everything();
+          if (shown && !reader) everything();
           soon();
         },
         // A private tab's switch in This site: this page only, kept nowhere.
         force: function (on) { config.host = host; config.choice = on; apply(); },
         state: function () {
-          return { native: native, shown: shown, mode: !shown ? 'none' : filtering ? 'filter' : 'colours',
+          return { native: native, shown: shown, mode: !shown ? 'none' : dynamic ? 'darkReader' : filtering ? 'filter' : 'colours',
                    kept: doc.querySelectorAll('[' + KEEP + ']').length, passes: passes, ms: Math.round(spent),
                    colours: paint ? paint.stats() : gaveUp };
         }
@@ -876,7 +945,8 @@ extension Browser {
     func dusk(_ on: Bool, _ tab: Tab) {
         guard canDusk(tab), let host = Dusk.host(of: tab.address) else { return }
         if tab.isPrivate {
-            tab.web.evaluateJavaScript(Dusk.shared.forced(for: host, on), in: nil, in: Dusk.world)
+            tab.duskOverride = on
+            applyDusk(Dusk.shared.forced(for: host, on), to: tab)
         } else {
             Dusk.shared.choose(on, for: host, native: tab.duskNative)
         }
@@ -895,11 +965,25 @@ extension Browser {
             armHiding(tab.web, for: tab.address)
             guard tab.web.url != nil else { continue }
             let host = Dusk.host(of: tab.web.url)
-            if Dusk.shared.unsure(host) {
+            if canDusk(tab), let host, let choice = tab.duskOverride {
+                applyDusk(Dusk.shared.forced(for: host, choice), to: tab)
+            } else if tab.isPrivate, tab.duskNative == false,
+                      let script = Dusk.shared.script(for: host, light: true) {
+                applyDusk(script, to: tab)
+            } else if Dusk.shared.unsure(host), !tab.dusked {
                 duskLook(tab)
             } else {
-                tab.web.evaluateJavaScript(Dusk.shared.update(for: host), in: nil, in: Dusk.world)
+                applyDusk(Dusk.shared.update(for: host), to: tab)
             }
+        }
+    }
+
+    // Switching engines can leave the page dark throughout. Frames need
+    // the new renderer even when the relay's on/off bit hasn't changed.
+    private func applyDusk(_ script: String, to tab: Tab) {
+        tab.web.evaluateJavaScript(script, in: nil, in: Dusk.world)
+        for frame in tab.duskFrames {
+            tab.web.evaluateJavaScript(script, in: frame, in: Dusk.world)
         }
     }
 
@@ -909,15 +993,15 @@ extension Browser {
     /// with nothing in it.
     func duskLook(_ tab: Tab) {
         let web = tab.web
-        guard let url = web.url, let host = Dusk.host(of: url), Dusk.shared.unsure(host), !tab.dusked,
+        guard let url = web.url, let host = Dusk.host(of: url), Dusk.shared.unsure(host), !tab.dusked, tab.duskOverride == nil,
               tab.failure == nil else { return }
         Dusk.look(at: web) { [weak self, weak tab] dark in
-            guard let self, let tab, let dark, web.url == url, Dusk.shared.unsure(host), !tab.dusked else { return }
+            guard let self, let tab, let dark, web.url == url, Dusk.shared.unsure(host), !tab.dusked, tab.duskOverride == nil else { return }
             tab.duskNative = dark
             // A private tab remembers nothing, not even this.
             if !tab.isPrivate { Dusk.shared.saw(host, dark: dark) }
             guard !dark, let script = Dusk.shared.script(for: host, light: true) else { return }
-            web.evaluateJavaScript(script, in: nil, in: Dusk.world)
+            self.applyDusk(script, to: tab)
             // And into the next page's scripts, now that the site is known.
             self.armHiding(web, for: tab.address)
         }

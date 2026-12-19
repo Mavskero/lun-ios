@@ -17,6 +17,7 @@ enum Web {
         // A web link held is ours to show (a live peek): iOS's own preview
         // and menu stay out of the way, links only.
         config.userContentController.addUserScript(callout)
+        config.userContentController.addUserScript(VideoSeek.script)
         return config
     }
 
@@ -104,6 +105,8 @@ final class Tab: NSObject, ObservableObject, Identifiable {
     @Published var dusked = false
     /// What the page measured: true, dark by itself; nil, not yet measured.
     var duskNative: Bool?
+    /// A private tab's explicit choice only survives on this document.
+    var duskOverride: Bool?
     /// The page's frames that asked whether it is darkened, to be told
     /// when that changes. Let go of with the page (see Browser's
     /// decidePolicyFor).
@@ -189,6 +192,7 @@ final class Tab: NSObject, ObservableObject, Identifiable {
         // Back is the window's Android-style swipe (EdgeBack.swift) while it is on.
         web.allowsBackForwardNavigationGestures = !EdgeBackPreferences.enabled
         EdgeBackMedia.register(web)
+        web.configuration.userContentController.add(VideoSeek.shared, contentWorld: VideoSeek.world, name: VideoSeek.name)
         // See-through until the page has drawn: an empty web view paints
         // white, which flashed in dark mode before every first page.
         web.isOpaque = false
@@ -584,6 +588,7 @@ final class Tab: NSObject, ObservableObject, Identifiable {
     }
 
     func close() {
+        VideoSeek.shared.forget(web)
         dnsRetry.stop()
         Snapshots.remove(key)
         watch = []

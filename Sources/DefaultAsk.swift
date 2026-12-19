@@ -31,7 +31,7 @@ enum DefaultAsk {
     @MainActor
     static func due(welcoming: Bool) -> Bool {
         if forced { return true }
-        guard DefaultBrowser.eligible, !welcoming, !Prefs.shared.askedDefault else { return false }
+        guard DefaultBrowser.eligible, !DefaultBrowser.sideStoreBuild, !welcoming, !Prefs.shared.askedDefault else { return false }
         return DefaultBrowser.isDefault() == false
     }
 }

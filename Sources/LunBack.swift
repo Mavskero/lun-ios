@@ -33,7 +33,7 @@ extension Browser {
         }
         guard let tab = active else { return nil }
         if tab.reading { return { [weak self] in self?.read(tab) } }
-        if tab.canGoBack { return { tab.back() } }
+        if let back = tab.pageBackStep() { return back }
         // Opened by another tab's page, and at its first page: closed, back
         // to the tab that opened it, as Chrome on Android does.
         if let opener = tab.opener, let parent = tabs.first(where: { $0.id == opener }) {
@@ -46,6 +46,20 @@ extension Browser {
             }
         }
         return nil
+    }
+}
+
+extension Tab {
+    /// A swipe that starts during a load is Stop, even if WebKit finishes
+    /// before the finger lifts. Only the next swipe may navigate or close.
+    func pageBackStep() -> (() -> Void)? {
+        let stopping = web.isLoading
+        guard stopping || web.canGoBack else { return nil }
+        return { [weak self] in
+            guard let self else { return }
+            if web.isLoading { stop() }
+            else if !stopping { back() }
+        }
     }
 }
 
@@ -90,6 +104,7 @@ final class SidebarSwipe: UIPanGestureRecognizer, UIGestureRecognizerDelegate {
             // On the page itself: the row of tabs scrolls sideways, and the
             // sidebar's rows swipe.
             guard let web = browser.active?.web, web.window === window,
+                  VideoSeek.shared.session?.web !== web,
                   web.convert(web.bounds, to: window).contains(start) else { return false }
             let move = translation(in: window)
             guard abs(move.x) > 1.75 * abs(move.y) else { return false }
@@ -208,7 +223,7 @@ struct BackGestureSection: View {
         } header: {
             Text("Back gesture")
         } footer: {
-            Text("As Android's Back: swipe in from the left or right edge of the screen to put the keyboard away, close a sheet, a menu or the sidebar, go back a page, or close a tab a page opened and return to the one that opened it. With nowhere left to go, one more swipe within 3 seconds leaves Lun. Widths are set per edge and per screen (the inner screen is the open Duo's, and iPad's); the inner screen's left edge starts 40% wider for a case's rim. While a slider moves, the edge shows the strip. The trigger distance is how far in a swipe goes before letting go goes back.")
+            Text("Swipe in from the left or right edge of the screen to put the keyboard away, close a sheet, a menu or the sidebar, go back a page, or close a tab a page opened and return to the one that opened it. While a page is loading, swipe once to stop loading and again to go back. With nowhere left to go, one more swipe within 3 seconds leaves Lun. Widths are set per edge and per screen (the inner screen is the open Duo's, and iPad's). The inner screen's left edge starts 40% wider for a case's rim. While a slider moves, the edge shows the strip. The trigger distance is how far in a swipe goes before letting go goes back.")
         }
     }
 }

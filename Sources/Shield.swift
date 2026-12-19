@@ -81,6 +81,7 @@ final class Shield: ObservableObject {
         hosts.setObject((host ?? "") as NSString, forKey: controller)
         controller.removeAllUserScripts()
         controller.addUserScript(Web.callout)
+        controller.addUserScript(VideoSeek.script)
         Autoconsent.arm(controller)
         Autofill.arm(controller)
         if on {
@@ -316,6 +317,7 @@ final class Shield: ObservableObject {
         for controller in controllers {
             controller.removeAllUserScripts()
             controller.addUserScript(Web.callout)
+            controller.addUserScript(VideoSeek.script)
             Autoconsent.arm(controller)
             Autofill.arm(controller)
             let host = hosts.object(forKey: controller).map { String($0) }
