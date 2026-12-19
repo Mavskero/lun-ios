@@ -9,9 +9,12 @@ import SwiftUI
 /// filling the screen). Laid behind the whole window, ignoring the safe area.
 struct WindowControls: UIViewRepresentable {
     var room: (CGFloat) -> Void
+    /// The corner's leading room however the buttons sit, up with the clock
+    /// included: what a bar in the clock's row (TopBar.swift) keeps clear of.
+    var corner: (CGFloat) -> Void = { _ in }
 
-    func makeUIView(context: Context) -> Probe { Probe(room: room) }
-    func updateUIView(_ view: Probe, context: Context) { view.room = room }
+    func makeUIView(context: Context) -> Probe { Probe(room: room, corner: corner) }
+    func updateUIView(_ view: Probe, context: Context) { view.room = room; view.corner = corner }
 
     /// The corner's leading inset less the plain one, when the window's
     /// buttons are in the content's corner. A window filling the screen
@@ -25,10 +28,13 @@ struct WindowControls: UIViewRepresentable {
 
     final class Probe: UIView {
         var room: (CGFloat) -> Void
+        var corner: (CGFloat) -> Void
         private var last: CGFloat = -1
+        private var lastCorner: CGFloat = -1
 
-        init(room: @escaping (CGFloat) -> Void) {
+        init(room: @escaping (CGFloat) -> Void, corner: @escaping (CGFloat) -> Void) {
             self.room = room
+            self.corner = corner
             super.init(frame: .zero)
             isUserInteractionEnabled = false
             backgroundColor = .clear
@@ -54,6 +60,11 @@ struct WindowControls: UIViewRepresentable {
             let leftToRight = effectiveUserInterfaceLayoutDirection == .leftToRight
             let plain = leftToRight ? safeAreaInsets.left : safeAreaInsets.right
             let now = WindowControls.room(leading: leading, plain: plain, top: top, plainTop: safeAreaInsets.top)
+            let cornerNow = max(0, (leading - plain).rounded())
+            if cornerNow != lastCorner {
+                lastCorner = cornerNow
+                DispatchQueue.main.async { [corner] in corner(cornerNow) }
+            }
             guard now != last else { return }
             last = now
             // Not in the middle of a layout pass: SwiftUI's state changes

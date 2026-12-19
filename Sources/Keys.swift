@@ -77,8 +77,8 @@ final class Shortcuts: UIResponder, UIApplicationDelegate {
         return keys
     }
 
-    private func command(_ title: String, _ input: String, _ flags: UIKeyModifierFlags, _ action: Selector) -> UIKeyCommand {
-        let key = UIKeyCommand(title: title, action: action, input: input, modifierFlags: flags)
+    private func command(_ title: String.LocalizationValue, _ input: String, _ flags: UIKeyModifierFlags, _ action: Selector) -> UIKeyCommand {
+        let key = UIKeyCommand(title: String(localized: title), action: action, input: input, modifierFlags: flags)
         key.wantsPriorityOverSystemBehavior = true
         return key
     }

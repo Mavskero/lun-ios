@@ -61,7 +61,11 @@ struct Page: View {
         }
         .overlay {
             if tab.waking {
-                Card(tab: tab, top: top)
+                // Laid exactly where the page is: beside a Duo's rail the
+                // page stops at the rail, and a card running under it fitted
+                // the picture narrower, off to one side, and the page jumped
+                // into place when it came in (the cold launch "in pieces").
+                Card(tab: tab, top: top, edges: edges, strict: true)
                     .allowsHitTesting(false)
                     .transition(.opacity)
             }
@@ -80,11 +84,23 @@ struct Card: View {
     var tab: Tab?
     var top: CGFloat
     var edges: Edge.Set = .all
+    /// Over the live page: the picture only when it is the page's own shape.
+    /// One taken on the other screen, or the other way up, would only sit
+    /// beside where the page will be; the plain ground hands over cleaner.
+    var strict = false
 
     var body: some View {
         ZStack {
             Palette.ground
-            if let image = tab?.snapshot {
+            if strict, let image = tab?.snapshot {
+                GeometryReader { proxy in
+                    if Card.fits(image.size, proxy.size) {
+                        Image(uiImage: image)
+                            .resizable()
+                            .frame(width: proxy.size.width, height: proxy.size.height)
+                    }
+                }
+            } else if let image = tab?.snapshot {
                 // Laid over the ground, not beside it: a picture never gets
                 // to decide how big the card is. The picture is the whole
                 // screen, so filling it scales it evenly and crops nothing.
@@ -103,6 +119,12 @@ struct Card: View {
         .clipped()
         .ignoresSafeArea(edges: edges)
 
+    }
+
+    static func fits(_ picture: CGSize, _ frame: CGSize) -> Bool {
+        guard picture.width > 0, picture.height > 0, frame.width > 0, frame.height > 0 else { return false }
+        let ratio = (picture.width / picture.height) / (frame.width / frame.height)
+        return abs(ratio - 1) < 0.02
     }
 }
 

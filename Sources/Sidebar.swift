@@ -19,19 +19,48 @@ struct Shell: View {
     /// pages follow (Dusk.dark).
     @Environment(\.colorScheme) private var scheme
 
+    /// Safari's layout on a wide screen (TopBar.swift).
+    private var tabBar: Bool { roomy && prefs.wideLayout == .tabBar }
+    /// The whole screen's safe area, for the top bar.
+    @State private var insets = EdgeInsets()
+
     var body: some View {
+        // Safari's layout: the sidebar, when open, the whole height at the
+        // left; the toolbar (and the row of tabs, while the sidebar is shut)
+        // over the page beside it. Lun's own: the sidebar beside the page
+        // and the pill.
         HStack(spacing: 0) {
-            if roomy && prefs.sidebar {
+            if roomy && (tabBar ? prefs.topSidebar : prefs.sidebar) {
                 Sidebar(browser: browser)
                     .transition(.move(edge: .leading))
             }
-            ContentView(browser: browser)
+            VStack(spacing: 0) {
+                if tabBar {
+                    TopBar(browser: browser, insets: insets, sidebar: prefs.topSidebar)
+                        .transition(.move(edge: .top).combined(with: .opacity))
+                }
+                ContentView(browser: browser, topBar: tabBar)
+            }
         }
         .animation(Motion.settle, value: prefs.sidebar)
+        .animation(Motion.settle, value: prefs.topSidebar)
+        .animation(Motion.settle, value: tabBar)
+        .onChange(of: tabBar, initial: true) { _, now in browser.topBar = now }
+        .onGeometryChange(for: EdgeInsets.self) { $0.safeAreaInsets } action: { now in
+            // Rounded: the layout's own rounding left it flickering between
+            // 82.99… and 83.00… points, and each change laid the bar out
+            // again, which changed it back (a loop that froze the app).
+            let rounded = EdgeInsets(top: now.top.rounded(), leading: now.leading.rounded(),
+                                     bottom: now.bottom.rounded(), trailing: now.trailing.rounded())
+            if rounded != insets { insets = rounded }
+        }
         .onChange(of: scheme, initial: true) { _, now in Dusk.shared.dark = now == .dark }
         // The screen below makes no room for the keyboard by itself (the
         // field follows it); this row mustn't either.
         .ignoresSafeArea(.keyboard)
+        // Android-style Back on the window (EdgeBack.swift, LunBack.swift).
+        .background { EdgeBackInstaller().frame(width: 0, height: 0) }
+        .onAppear { browser.armBack() }
         .background {
             WindowControls { room in
                 if browser.controls != room { browser.controls = room }
@@ -101,7 +130,7 @@ struct Sidebar: View {
     private var header: some View {
         HStack(spacing: 6) {
             round("sidebar.left", "Hide Sidebar") {
-                Prefs.shared.sidebar = false
+                if browser.topBar { Prefs.shared.topSidebar = false } else { Prefs.shared.sidebar = false }
             }
             Spacer()
             round(browser.privateView ? "eyeglasses.slash" : "eyeglasses",

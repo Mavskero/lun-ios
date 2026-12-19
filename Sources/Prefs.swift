@@ -201,6 +201,19 @@ final class Prefs: ObservableObject {
         didSet { store.set(sidebar, forKey: "sidebar") }
     }
 
+    /// On a screen with room for it: Safari's toolbar and row of tabs along
+    /// the top (the default), or the Mac's sidebar beside the pill.
+    @Published var wideLayout: WideLayout {
+        didSet { store.set(wideLayout.rawValue, forKey: "wide.layout") }
+    }
+
+    /// With Safari's layout: the sidebar open at the left (from the
+    /// toolbar's sidebar button). Closed to begin with, the row of tabs
+    /// showing instead.
+    @Published var topSidebar: Bool {
+        didSet { store.set(topSidebar, forKey: "wide.sidebar") }
+    }
+
     /// The Mac's pins come here (and these go there). Off: this iPhone keeps
     /// pins of its own, and the tabs page has none of the Mac's.
     @Published var syncPins: Bool {
@@ -248,5 +261,7 @@ final class Prefs: ObservableObject {
         tabCards = store.object(forKey: "tabs.cards") as? Bool ?? true
         tabDeck = store.bool(forKey: "tabs.deck")
         sidebar = store.object(forKey: "sidebar") as? Bool ?? true
+        wideLayout = store.string(forKey: "wide.layout").flatMap(WideLayout.init) ?? .tabBar
+        topSidebar = store.bool(forKey: "wide.sidebar")
     }
 }

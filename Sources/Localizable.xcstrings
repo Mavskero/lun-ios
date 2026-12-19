@@ -11,6 +11,12 @@
             "state": "translated",
             "value": "%1$@ règles, mises à jour %2$@"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 条规则，%@更新"
+          }
         }
       }
     },
@@ -24,6 +30,12 @@
             "state": "translated",
             "value": "%lld %%"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld%%"
+          }
         }
       }
     },
@@ -34,6 +46,12 @@
             "state": "translated",
             "value": "%lld onglets"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 个标签页"
+          }
         }
       }
     },
@@ -43,6 +61,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "1 onglet"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 个标签页"
           }
         }
       }
@@ -57,6 +81,12 @@
             "state": "translated",
             "value": "Un moteur personnalisé n'a pas de suggestions tant que vous ne lui donnez pas une adresse https ; rien n'est donc envoyé."
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "为自定义搜索引擎设置 HTTPS 建议地址后，才能获取搜索建议。在此之前，不会发送你输入的内容。"
+          }
         }
       }
     },
@@ -66,6 +96,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Un grain léger et immobile sur la couleur, comme sur le Mac."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "为背景色添加细微的静态颗粒感，效果与 Mac 上相同。"
           }
         }
       }
@@ -77,6 +113,12 @@
             "state": "translated",
             "value": "Le bandeau de cookies d'un site reçoit un non et se ferme, le plus souvent avant que vous le voyiez."
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lun 会自动拒绝并关闭网站的 Cookie 提示，通常在你看到提示前就已完成。"
+          }
         }
       }
     },
@@ -86,6 +128,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Taille réelle"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "实际大小"
           }
         }
       }
@@ -97,6 +145,12 @@
             "state": "translated",
             "value": "Ajouter une couleur"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "添加颜色"
+          }
         }
       }
     },
@@ -106,6 +160,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ajouter cette page"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "添加当前页面"
           }
         }
       }
@@ -117,6 +177,12 @@
             "state": "translated",
             "value": "Ajouter aux favoris"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "添加书签"
+          }
         }
       }
     },
@@ -126,6 +192,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ajouté aux favoris"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已添加书签"
           }
         }
       }
@@ -137,6 +209,12 @@
             "state": "translated",
             "value": "Adresse copiée"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已复制地址"
+          }
         }
       }
     },
@@ -146,6 +224,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Publicités autorisées sur %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已允许 %@ 显示广告"
           }
         }
       }
@@ -157,6 +241,12 @@
             "state": "translated",
             "value": "Publicités bloquées sur %@"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已拦截 %@ 上的广告"
+          }
         }
       }
     },
@@ -166,6 +256,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Après un jour"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "一天后"
           }
         }
       }
@@ -177,6 +273,12 @@
             "state": "translated",
             "value": "Après un mois"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "一个月后"
+          }
         }
       }
     },
@@ -186,6 +288,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Après une semaine"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "一周后"
           }
         }
       }
@@ -197,6 +305,12 @@
             "state": "translated",
             "value": "Depuis toujours"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "所有时间"
+          }
         }
       }
     },
@@ -206,6 +320,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Autoriser"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "允许"
           }
         }
       }
@@ -217,6 +337,12 @@
             "state": "translated",
             "value": "Ambre"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "琥珀色"
+          }
         }
       }
     },
@@ -226,6 +352,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Apparence"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "外观"
           }
         }
       }
@@ -237,6 +369,12 @@
             "state": "translated",
             "value": "Demander"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "询问"
+          }
         }
       }
     },
@@ -246,6 +384,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Retour"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "返回"
           }
         }
       }
@@ -257,6 +401,12 @@
             "state": "translated",
             "value": "Derrière les onglets, un nouvel onglet et le champ. Les pages gardent leurs couleurs."
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "用作标签页概览、新标签页和地址栏的背景。网页保留原有配色。"
+          }
         }
       }
     },
@@ -266,6 +416,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Texte plus grand"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "放大文本"
           }
         }
       }
@@ -277,6 +433,12 @@
             "state": "translated",
             "value": "Bloquer les publicités"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "拦截广告"
+          }
         }
       }
     },
@@ -286,6 +448,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bloquer pubs et traqueurs"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "拦截广告和跟踪器"
           }
         }
       }
@@ -297,6 +465,12 @@
             "state": "translated",
             "value": "Bleu"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "蓝色"
+          }
         }
       }
     },
@@ -306,6 +480,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Favoris"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "书签"
           }
         }
       }
@@ -317,6 +497,12 @@
             "state": "translated",
             "value": "Bouton"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按钮"
+          }
         }
       }
     },
@@ -326,6 +512,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Choisi"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已选中"
           }
         }
       }
@@ -337,6 +529,12 @@
             "state": "translated",
             "value": "Couleur"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "颜色"
+          }
         }
       }
     },
@@ -346,6 +544,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Couleur %lld"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "颜色 %lld"
           }
         }
       }
@@ -357,6 +561,12 @@
             "state": "translated",
             "value": "Couleurs"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "颜色"
+          }
         }
       }
     },
@@ -366,6 +576,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Impossible de télécharger les listes. Vérifiez votre connexion et réessayez."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法下载过滤列表。请检查网络连接后重试。"
           }
         }
       }
@@ -377,6 +593,12 @@
             "state": "translated",
             "value": "Impossible de préparer les listes : %@"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法处理过滤列表：%@"
+          }
         }
       }
     },
@@ -386,6 +608,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dégradé personnalisé"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自定义渐变"
           }
         }
       }
@@ -397,6 +625,12 @@
             "state": "translated",
             "value": "Cyan"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "青色"
+          }
         }
       }
     },
@@ -406,6 +640,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Navigateur par défaut"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "默认浏览器 App"
           }
         }
       }
@@ -417,6 +657,12 @@
             "state": "translated",
             "value": "Direction"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "方向"
+          }
         }
       }
     },
@@ -426,6 +672,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Vers le bas"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "向下"
           }
         }
       }
@@ -437,6 +689,12 @@
             "state": "translated",
             "value": "Vers le bas et la gauche"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "左下"
+          }
         }
       }
     },
@@ -446,6 +704,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Vers le bas et la droite"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "右下"
           }
         }
       }
@@ -457,6 +721,12 @@
             "state": "translated",
             "value": "Téléchargement et préparation des listes…"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在下载并处理过滤列表…"
+          }
         }
       }
     },
@@ -466,6 +736,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Crépuscule"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "暮色"
           }
         }
       }
@@ -477,6 +753,12 @@
             "state": "translated",
             "value": "Braise"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "余烬"
+          }
         }
       }
     },
@@ -486,6 +768,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Suivant"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "前进"
           }
         }
       }
@@ -497,6 +785,12 @@
             "state": "translated",
             "value": "Glacier"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "冰川"
+          }
         }
       }
     },
@@ -506,6 +800,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dégradés"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "渐变"
           }
         }
       }
@@ -517,6 +817,12 @@
             "state": "translated",
             "value": "Grain"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "颗粒感"
+          }
         }
       }
     },
@@ -526,6 +832,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Graphite"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "石墨色"
           }
         }
       }
@@ -537,6 +849,12 @@
             "state": "translated",
             "value": "Vert"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "绿色"
+          }
         }
       }
     },
@@ -546,6 +864,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Historique"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "历史记录"
           }
         }
       }
@@ -557,6 +881,12 @@
             "state": "translated",
             "value": "L'historique, les icônes et les données des sites restent sur cet iPad et nulle part ailleurs, même avec la synchronisation."
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "即使开启同步，历史记录、网站图标和网站数据也只保存在此 iPad 上。"
+          }
         }
       }
     },
@@ -566,6 +896,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Indigo"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "靛蓝色"
           }
         }
       }
@@ -577,6 +913,12 @@
             "state": "translated",
             "value": "iPadOS demande avant qu'un site obtienne votre position, et vous pouvez la couper pour Lun dans les Réglages de l'iPad."
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "网站获取你的位置前，iPadOS 会先征得你的同意。你也可以在 iPad 的“设置”中关闭 Lun 的定位权限。"
+          }
         }
       }
     },
@@ -586,6 +928,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Lagon"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "潟湖"
           }
         }
       }
@@ -597,6 +945,12 @@
             "state": "translated",
             "value": "Vers la gauche"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "向左"
+          }
         }
       }
     },
@@ -606,6 +960,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Citron vert"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "青柠色"
           }
         }
       }
@@ -617,6 +977,12 @@
             "state": "translated",
             "value": "Les liens touchés dans les autres apps s'ouvrent ici."
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在其他 App 中轻点链接时，链接会在 Lun 中打开。"
+          }
         }
       }
     },
@@ -626,6 +992,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Faites de Lun votre navigateur par défaut: les liens touchés dans Mail, Messages et les autres apps s'ouvrent ici. Dans Réglages, choisissez Lun comme navigateur."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在其他 App 中轻点链接时，链接会在 Lun 中打开。请前往“设置”，在“浏览器 App”下选择 Lun。"
           }
         }
       }
@@ -637,6 +1009,12 @@
             "state": "translated",
             "value": "Magenta"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "品红色"
+          }
         }
       }
     },
@@ -646,6 +1024,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Faire de Lun votre navigateur par défaut"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "将 Lun 设为默认浏览器"
           }
         }
       }
@@ -657,6 +1041,12 @@
             "state": "translated",
             "value": "Nouvel onglet privé"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新建无痕标签页"
+          }
         }
       }
     },
@@ -666,6 +1056,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nouvel onglet"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新标签页"
           }
         }
       }
@@ -677,6 +1073,12 @@
             "state": "translated",
             "value": "Onglet suivant"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下一个标签页"
+          }
         }
       }
     },
@@ -686,6 +1088,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Aucune télémétrie, aucune statistique, aucun rapport de plantage : ne quittent votre iPad que les pages que vous demandez et leurs icônes, et les listes de blocage si vous les activez."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lun 不收集遥测数据、分析数据或崩溃报告。此 iPad 只会请求你访问的网页和网站图标，以及你启用的广告过滤列表。"
           }
         }
       }
@@ -697,6 +1105,12 @@
             "state": "translated",
             "value": "Aucune télémétrie, aucune statistique, aucun rapport de plantage : ne quittent votre iPhone que les pages que vous demandez et leurs icônes, et les listes de blocage si vous les activez."
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lun 不收集遥测数据、分析数据或崩溃报告。此 iPhone 只会请求你访问的网页和网站图标，以及你启用的广告过滤列表。"
+          }
         }
       }
     },
@@ -706,6 +1120,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Caméra"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "相机"
           }
         }
       }
@@ -717,6 +1137,12 @@
             "state": "translated",
             "value": "Impossible d'ouvrir cette page"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法打开此页面"
+          }
         }
       }
     },
@@ -726,6 +1152,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Cartes"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "卡片"
           }
         }
       }
@@ -737,6 +1169,12 @@
             "state": "translated",
             "value": "Effacer cookies et données de sites"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "清除 Cookie 和网站数据"
+          }
         }
       }
     },
@@ -746,6 +1184,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Effacer l'historique…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "清除历史记录…"
           }
         }
       }
@@ -757,6 +1201,12 @@
             "state": "translated",
             "value": "Effacer l'historique de…"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "清除以下时段的历史记录…"
+          }
         }
       }
     },
@@ -766,6 +1216,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Fermer"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "关闭"
           }
         }
       }
@@ -777,6 +1233,12 @@
             "state": "translated",
             "value": "Fermer %lld onglets"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "关闭 %lld 个标签页"
+          }
         }
       }
     },
@@ -786,6 +1248,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Fermer 1 onglet"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "关闭 1 个标签页"
           }
         }
       }
@@ -797,6 +1265,12 @@
             "state": "translated",
             "value": "Tout fermer"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全部关闭"
+          }
         }
       }
     },
@@ -806,6 +1280,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Fermer l'onglet"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "关闭标签页"
           }
         }
       }
@@ -817,6 +1297,12 @@
             "state": "translated",
             "value": "Fermer tous les onglets sauf les épinglés ?"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "要关闭所有未固定的标签页吗？"
+          }
         }
       }
     },
@@ -826,6 +1312,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Fermer tous les onglets ?"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "要关闭所有标签页吗？"
           }
         }
       }
@@ -837,6 +1329,12 @@
             "state": "translated",
             "value": "Fermer les onglets"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "关闭标签页"
+          }
         }
       }
     },
@@ -846,6 +1344,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Copier"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "复制"
           }
         }
       }
@@ -857,6 +1361,12 @@
             "state": "translated",
             "value": "Copier le lien"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "复制链接"
+          }
         }
       }
     },
@@ -866,6 +1376,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Copier l'adresse"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "复制地址"
           }
         }
       }
@@ -877,6 +1393,12 @@
             "state": "translated",
             "value": "Personnalisé"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自定义"
+          }
         }
       }
     },
@@ -886,6 +1408,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sombre"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "深色"
           }
         }
       }
@@ -897,6 +1425,12 @@
             "state": "translated",
             "value": "Assombrir les pages qui restent claires"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "将浅色网页转为深色"
+          }
         }
       }
     },
@@ -906,6 +1440,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Assombrir cette page"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "将此页面转为深色"
           }
         }
       }
@@ -917,6 +1457,12 @@
             "state": "translated",
             "value": "Assombrir ce site"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "将此网站转为深色"
+          }
         }
       }
     },
@@ -926,6 +1472,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Supprimer les données de Lun d'iCloud"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "从 iCloud 删除 Lun 的数据"
           }
         }
       }
@@ -937,6 +1489,12 @@
             "state": "translated",
             "value": "Supprimer d'iCloud"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "从 iCloud 删除"
+          }
         }
       }
     },
@@ -946,6 +1504,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Supprimé d'iCloud"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已从 iCloud 删除"
           }
         }
       }
@@ -957,6 +1521,12 @@
             "state": "translated",
             "value": "Refuser"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "拒绝"
+          }
         }
       }
     },
@@ -966,6 +1536,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Version ordinateur"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "桌面版网站"
           }
         }
       }
@@ -977,6 +1553,12 @@
             "state": "translated",
             "value": "Fenêtre"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "对话框"
+          }
         }
       }
     },
@@ -986,6 +1568,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "OK"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "完成"
           }
         }
       }
@@ -997,6 +1585,12 @@
             "state": "translated",
             "value": "%@ téléchargé"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已下载 %@"
+          }
         }
       }
     },
@@ -1006,6 +1600,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Téléchargement…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在下载…"
           }
         }
       }
@@ -1017,6 +1617,12 @@
             "state": "translated",
             "value": "Téléchargements"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下载项"
+          }
         }
       }
     },
@@ -1026,6 +1632,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Contenu intégré"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "嵌入内容"
           }
         }
       }
@@ -1037,6 +1649,12 @@
             "state": "translated",
             "value": "Vous serez déconnecté de tous les sites."
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你将从所有网站退出登录。"
+          }
         }
       }
     },
@@ -1046,6 +1664,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Illustration"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "插图"
           }
         }
       }
@@ -1057,6 +1681,12 @@
             "state": "translated",
             "value": "Rechercher"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "查找"
+          }
         }
       }
     },
@@ -1066,6 +1696,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Rechercher dans la page"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在页面上查找"
           }
         }
       }
@@ -1077,6 +1713,12 @@
             "state": "translated",
             "value": "Pied de page"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "页脚"
+          }
         }
       }
     },
@@ -1087,12 +1729,24 @@
             "state": "translated",
             "value": "Formulaire"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "表单"
+          }
         }
       }
     },
     "Handoff": {
       "localizations": {
         "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Handoff"
+          }
+        },
+        "zh-Hans": {
           "stringUnit": {
             "state": "translated",
             "value": "Handoff"
@@ -1107,6 +1761,12 @@
             "state": "translated",
             "value": "En-tête"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "页眉"
+          }
         }
       }
     },
@@ -1116,6 +1776,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Élément masqué"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已隐藏的元素"
           }
         }
       }
@@ -1127,6 +1793,12 @@
             "state": "translated",
             "value": "Masqué sur ce site"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此网站上已隐藏的元素"
+          }
         }
       }
     },
@@ -1136,6 +1808,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Masquer"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "隐藏"
           }
         }
       }
@@ -1147,6 +1825,12 @@
             "state": "translated",
             "value": "Masquer des éléments"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "隐藏元素"
+          }
         }
       }
     },
@@ -1156,6 +1840,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Masquer la barre latérale"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "隐藏侧边栏"
           }
         }
       }
@@ -1167,6 +1857,12 @@
             "state": "translated",
             "value": "Historique effacé"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已清除历史记录"
+          }
         }
       }
     },
@@ -1176,6 +1872,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "L'historique, les icônes et les données des sites restent sur cet iPhone et nulle part ailleurs, même avec la synchronisation."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "即使开启同步，历史记录、网站图标和网站数据也只保存在此 iPhone 上。"
           }
         }
       }
@@ -1187,6 +1889,12 @@
             "state": "translated",
             "value": "Image"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "图像"
+          }
         }
       }
     },
@@ -1196,6 +1904,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dans les favoris"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已在书签中"
           }
         }
       }
@@ -1207,6 +1921,12 @@
             "state": "translated",
             "value": "Grandes cartes"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "大卡片"
+          }
         }
       }
     },
@@ -1216,6 +1936,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Quitter le mode Lecture"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "退出阅读器"
           }
         }
       }
@@ -1227,6 +1953,12 @@
             "state": "translated",
             "value": "Clair"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "浅色"
+          }
         }
       }
     },
@@ -1236,6 +1968,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Liste"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "列表"
           }
         }
       }
@@ -1247,6 +1985,12 @@
             "state": "translated",
             "value": "Position"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "位置"
+          }
         }
       }
     },
@@ -1256,6 +2000,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Verrouiller les onglets privés"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "锁定无痕标签页"
           }
         }
       }
@@ -1267,6 +2017,12 @@
             "state": "translated",
             "value": "Micro"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "麦克风"
+          }
         }
       }
     },
@@ -1276,6 +2032,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Plus"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "更多"
           }
         }
       }
@@ -1287,6 +2049,12 @@
             "state": "translated",
             "value": "Plus étroit"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "缩小范围"
+          }
         }
       }
     },
@@ -1296,6 +2064,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Navigation"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "导航"
           }
         }
       }
@@ -1307,6 +2081,12 @@
             "state": "translated",
             "value": "Jamais"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "永不"
+          }
         }
       }
     },
@@ -1316,6 +2096,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nouvel onglet privé"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新建无痕标签页"
           }
         }
       }
@@ -1327,6 +2113,12 @@
             "state": "translated",
             "value": "Nouvel onglet"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新标签页"
+          }
         }
       }
     },
@@ -1336,6 +2128,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Suivant"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下一步"
           }
         }
       }
@@ -1347,6 +2145,12 @@
             "state": "translated",
             "value": "Pas encore de favoris. Ajoutez la page ouverte, ou activez la synchronisation pour retrouver ceux du Mac."
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "还没有书签。你可以将当前页面添加到书签，或开启同步以获取 Mac 上的书签。"
+          }
         }
       }
     },
@@ -1356,6 +2160,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Aucune"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无"
           }
         }
       }
@@ -1367,6 +2177,12 @@
             "state": "translated",
             "value": "Plus tard"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "暂不"
+          }
         }
       }
     },
@@ -1376,6 +2192,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Non sécurisé"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "不安全"
           }
         }
       }
@@ -1387,6 +2209,12 @@
             "state": "translated",
             "value": "Rien de fermé récemment"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最近没有关闭的标签页"
+          }
         }
       }
     },
@@ -1396,6 +2224,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Rien d'ouvert sur vos autres appareils, ou ils ne sont pas encore synchronisés."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "其他设备上没有打开的标签页，或这些设备尚未同步。"
           }
         }
       }
@@ -1407,6 +2241,12 @@
             "state": "translated",
             "value": "Rien à coller"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "没有可粘贴的内容"
+          }
         }
       }
     },
@@ -1416,6 +2256,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Rien à lire ici"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此页面没有适合阅读器显示的内容"
           }
         }
       }
@@ -1427,6 +2273,12 @@
             "state": "translated",
             "value": "Rien à rouvrir"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "没有可重新打开的标签页"
+          }
         }
       }
     },
@@ -1436,6 +2288,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Hors ligne. La synchronisation reprendra au retour du réseau."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "当前处于离线状态。联网后将继续同步。"
           }
         }
       }
@@ -1447,6 +2305,12 @@
             "state": "translated",
             "value": "Souvent visités"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "经常访问"
+          }
         }
       }
     },
@@ -1456,6 +2320,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sur %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 %@ 上"
           }
         }
       }
@@ -1467,6 +2337,12 @@
             "state": "translated",
             "value": "Sur un autre appareil"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在其他设备上"
+          }
         }
       }
     },
@@ -1476,6 +2352,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sur votre Mac"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在你的 Mac 上"
           }
         }
       }
@@ -1487,6 +2369,12 @@
             "state": "translated",
             "value": "Une seule pilule"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "胶囊地址栏"
+          }
         }
       }
     },
@@ -1496,6 +2384,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ouvrir en arrière-plan"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在后台打开"
           }
         }
       }
@@ -1507,6 +2401,12 @@
             "state": "translated",
             "value": "Ouvrir dans un nouvel onglet"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在新标签页中打开"
+          }
         }
       }
     },
@@ -1516,6 +2416,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ouvrir les liens dans Lun"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 Lun 中打开链接"
           }
         }
       }
@@ -1527,6 +2433,12 @@
             "state": "translated",
             "value": "Ouvrir l'adresse"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开地址"
+          }
         }
       }
     },
@@ -1536,6 +2448,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ouvrir les Réglages"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开设置"
           }
         }
       }
@@ -1547,6 +2465,12 @@
             "state": "translated",
             "value": "Ouvert en arrière-plan"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已在后台打开"
+          }
         }
       }
     },
@@ -1556,6 +2480,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Orange"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "橙色"
           }
         }
       }
@@ -1567,6 +2497,12 @@
             "state": "translated",
             "value": "Verger"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "果园"
+          }
         }
       }
     },
@@ -1576,6 +2512,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Autres appareils"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "其他设备"
           }
         }
       }
@@ -1587,6 +2529,12 @@
             "state": "translated",
             "value": "Coller et ouvrir"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "粘贴并前往"
+          }
         }
       }
     },
@@ -1596,6 +2544,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Épingler"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "固定"
           }
         }
       }
@@ -1607,6 +2561,12 @@
             "state": "translated",
             "value": "Épingler l'onglet"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "固定标签页"
+          }
         }
       }
     },
@@ -1616,6 +2576,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Rose"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "粉色"
           }
         }
       }
@@ -1627,6 +2593,12 @@
             "state": "translated",
             "value": "Épingles de"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "固定标签页来源"
+          }
         }
       }
     },
@@ -1636,6 +2608,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Épingles du Mac"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "同步 Mac 上的固定标签页"
           }
         }
       }
@@ -1647,6 +2625,12 @@
             "state": "translated",
             "value": "Onglet précédent"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上一个标签页"
+          }
         }
       }
     },
@@ -1656,6 +2640,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Privé"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无痕浏览"
           }
         }
       }
@@ -1667,6 +2657,12 @@
             "state": "translated",
             "value": "Onglet privé"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无痕标签页"
+          }
         }
       }
     },
@@ -1676,6 +2672,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Les onglets privés sont verrouillés"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无痕标签页已锁定"
           }
         }
       }
@@ -1687,6 +2689,12 @@
             "state": "translated",
             "value": "Privé : recherchez ou saisissez une adresse"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无痕浏览：搜索或输入网址"
+          }
         }
       }
     },
@@ -1696,6 +2704,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Lecture"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "阅读器"
           }
         }
       }
@@ -1707,6 +2721,12 @@
             "state": "translated",
             "value": "Fermés récemment"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最近关闭"
+          }
         }
       }
     },
@@ -1716,6 +2736,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Rouge"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "红色"
           }
         }
       }
@@ -1727,6 +2753,12 @@
             "state": "translated",
             "value": "Refuser les bandeaux de cookies"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自动拒绝 Cookie 提示"
+          }
         }
       }
     },
@@ -1736,6 +2768,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Recharger"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重新载入"
           }
         }
       }
@@ -1747,6 +2785,12 @@
             "state": "translated",
             "value": "Retirer des favoris"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "从书签中移除"
+          }
         }
       }
     },
@@ -1756,6 +2800,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Retirer de Souvent visités"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "从“经常访问”中移除"
           }
         }
       }
@@ -1767,6 +2817,12 @@
             "state": "translated",
             "value": "Retirer la dernière couleur"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "移除最后一种颜色"
+          }
         }
       }
     },
@@ -1776,6 +2832,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Rouvrir l'onglet fermé"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重新打开已关闭的标签页"
           }
         }
       }
@@ -1787,6 +2849,12 @@
             "state": "translated",
             "value": "Riche"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "浓郁"
+          }
         }
       }
     },
@@ -1796,6 +2864,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Vers la droite"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "向右"
           }
         }
       }
@@ -1807,6 +2881,12 @@
             "state": "translated",
             "value": "Comme l'iPad"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "跟随 iPad"
+          }
         }
       }
     },
@@ -1816,6 +2896,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Comme l'iPhone"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "跟随 iPhone"
           }
         }
       }
@@ -1827,6 +2913,12 @@
             "state": "translated",
             "value": "Sable"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "沙色"
+          }
         }
       }
     },
@@ -1837,12 +2929,24 @@
             "state": "translated",
             "value": "Enregistrer dans Fichiers"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "存储到“文件”"
+          }
         }
       }
     },
     "Lun": {
       "localizations": {
         "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lun"
+          }
+        },
+        "zh-Hans": {
           "stringUnit": {
             "state": "translated",
             "value": "Lun"
@@ -1857,6 +2961,12 @@
             "state": "translated",
             "value": "Lun est open source"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lun 是开源软件"
+          }
         }
       }
     },
@@ -1866,6 +2976,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Recherchez ou saisissez une adresse"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "搜索或输入网址"
           }
         }
       }
@@ -1877,6 +2993,12 @@
             "state": "translated",
             "value": "Suggestions de recherche"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "搜索建议"
+          }
         }
       }
     },
@@ -1886,6 +3008,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Rechercher avec"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "搜索引擎"
           }
         }
       }
@@ -1897,6 +3025,12 @@
             "state": "translated",
             "value": "Réglages"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "设置"
+          }
         }
       }
     },
@@ -1906,6 +3040,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Partager"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "共享"
           }
         }
       }
@@ -1917,6 +3057,12 @@
             "state": "translated",
             "value": "Partager…"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "共享…"
+          }
         }
       }
     },
@@ -1926,6 +3072,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Afficher"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "显示"
           }
         }
       }
@@ -1937,6 +3089,12 @@
             "state": "translated",
             "value": "Tout afficher"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全部显示"
+          }
         }
       }
     },
@@ -1946,6 +3104,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Afficher tous les onglets"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "显示所有标签页"
           }
         }
       }
@@ -1957,6 +3121,12 @@
             "state": "translated",
             "value": "Afficher la barre latérale"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "显示侧边栏"
+          }
         }
       }
     },
@@ -1966,6 +3136,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Afficher les onglets en"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "标签页显示方式"
           }
         }
       }
@@ -1977,6 +3153,12 @@
             "state": "translated",
             "value": "Afficher en cartes"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "显示为卡片"
+          }
         }
       }
     },
@@ -1986,6 +3168,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Afficher en liste"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "显示为列表"
           }
         }
       }
@@ -1997,6 +3185,12 @@
             "state": "translated",
             "value": "Barre latérale"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "侧边栏"
+          }
         }
       }
     },
@@ -2006,6 +3200,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sur le côté pour passer d'un onglet à l'autre, au-delà du dernier pour en ouvrir un. Vers le haut pour voir tous les onglets."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "左右滑动可切换标签页，滑过最后一个即可打开新标签页。向上滑动可查看所有标签页。"
           }
         }
       }
@@ -2017,6 +3217,12 @@
             "state": "translated",
             "value": "Connectez-vous à iCloud dans les Réglages de l'iPad pour synchroniser."
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请在 iPad 的“设置”中登录 iCloud 以进行同步。"
+          }
         }
       }
     },
@@ -2026,6 +3232,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Connectez-vous à iCloud dans les Réglages de l'iPhone pour synchroniser."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请在 iPhone 的“设置”中登录 iCloud 以进行同步。"
           }
         }
       }
@@ -2037,6 +3249,12 @@
             "state": "translated",
             "value": "Déconnecté d'iCloud"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已退出 iCloud"
+          }
         }
       }
     },
@@ -2046,6 +3264,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Faites-la glisser"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "滑动地址栏"
           }
         }
       }
@@ -2057,6 +3281,12 @@
             "state": "translated",
             "value": "Texte plus petit"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "缩小文本"
+          }
         }
       }
     },
@@ -2066,6 +3296,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Commencer"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "开始浏览"
           }
         }
       }
@@ -2077,6 +3313,12 @@
             "state": "translated",
             "value": "Arrêter"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "停止"
+          }
         }
       }
     },
@@ -2086,6 +3328,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Arrêter le téléchargement"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "停止下载"
           }
         }
       }
@@ -2097,6 +3345,12 @@
             "state": "translated",
             "value": "Intensité"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "强度"
+          }
         }
       }
     },
@@ -2106,6 +3360,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Blocage renforcé"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "增强广告拦截"
           }
         }
       }
@@ -2117,6 +3377,12 @@
             "state": "translated",
             "value": "Subtile"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "柔和"
+          }
         }
       }
     },
@@ -2126,6 +3392,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Adresse des suggestions (facultatif)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "搜索建议地址（可选）"
           }
         }
       }
@@ -2137,6 +3409,12 @@
             "state": "translated",
             "value": "Aube"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "日出"
+          }
         }
       }
     },
@@ -2146,6 +3424,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Glissez un onglet vers la gauche pour le fermer. Maintenez-le pour l'épingler, l'ajouter aux signets ou le déplacer."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "向左轻扫标签页即可将其关闭。按住标签页可将其固定、添加到书签或移到其他位置。"
           }
         }
       }
@@ -2157,6 +3441,12 @@
             "state": "translated",
             "value": "Aller à l'onglet"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "切换到标签页"
+          }
         }
       }
     },
@@ -2166,6 +3456,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Synchronisation désactivée : les données de Lun ont été supprimées d'iCloud."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lun 的数据已从 iCloud 删除，同步已关闭。"
           }
         }
       }
@@ -2177,6 +3473,12 @@
             "state": "translated",
             "value": "Synchroniser avec iCloud"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "与 iCloud 同步"
+          }
         }
       }
     },
@@ -2186,6 +3488,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tableau"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "表格"
           }
         }
       }
@@ -2197,6 +3505,12 @@
             "state": "translated",
             "value": "Onglets"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "标签页"
+          }
         }
       }
     },
@@ -2206,6 +3520,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Les onglets non consultés depuis ce délai se ferment d'eux-mêmes ; jamais les épinglés. Les onglets privés verrouillés demandent Face ID à votre retour dans Lun."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "超过所选时长未查看的标签页会自动关闭，固定的标签页除外。锁定无痕标签页后，返回 Lun 时需使用 Face ID 解锁。"
           }
         }
       }
@@ -2217,6 +3537,12 @@
             "state": "translated",
             "value": "Touchez-la pour rechercher ou saisir une adresse. Maintenez-la pour le menu de la page : retour, partage, recherche, taille du texte, épingle."
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "轻点地址栏可搜索或输入网址。按住可打开页面菜单，用于返回、共享、查找、调整文本大小或固定标签页。"
+          }
         }
       }
     },
@@ -2226,6 +3552,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Touchez ce qu'il faut masquer"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "轻点要隐藏的元素"
           }
         }
       }
@@ -2237,6 +3569,12 @@
             "state": "translated",
             "value": "Sarcelle"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "蓝绿色"
+          }
         }
       }
     },
@@ -2246,6 +3584,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Taille du texte"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "文本大小"
           }
         }
       }
@@ -2257,6 +3601,12 @@
             "state": "translated",
             "value": "Le téléchargement n'a pas abouti"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下载未完成"
+          }
         }
       }
     },
@@ -2266,6 +3616,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "La dernière heure"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "过去一小时"
           }
         }
       }
@@ -2277,6 +3633,12 @@
             "state": "translated",
             "value": "La page garde cet élément à l’écran. Essayez Plus large."
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "网页仍在显示此元素。请尝试“扩大范围”。"
+          }
         }
       }
     },
@@ -2286,6 +3648,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "La page ouverte apparaît sur votre Mac, et celle du Mac ici, grâce à Handoff d'Apple : vos propres appareils, à proximité, sur le même compte Apple. Jamais les onglets privés. Handoff ne conserve rien."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通过 Apple 的 Handoff，你可以在 Mac 和此设备之间接续浏览网页。两台设备需彼此靠近并登录同一 Apple 账户。无痕标签页不支持此功能。Handoff 本身不保留任何数据。"
           }
         }
       }
@@ -2297,6 +3665,12 @@
             "state": "translated",
             "value": "Les épingles et les onglets à côté de la page, comme sur le Mac, quand l’écran est assez large."
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "屏幕足够宽时，在网页旁显示固定标签页和其他标签页，布局与 Mac 相同。"
+          }
         }
       }
     },
@@ -2306,6 +3680,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Le site ne répond pas."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "网站没有响应。"
           }
         }
       }
@@ -2317,6 +3697,12 @@
             "state": "translated",
             "value": "Le site a mis trop de temps à répondre."
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "网站响应超时。"
+          }
         }
       }
     },
@@ -2326,6 +3712,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "La connexion sécurisée du site n'est pas fiable."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法信任此网站的安全连接。"
           }
         }
       }
@@ -2337,6 +3729,12 @@
             "state": "translated",
             "value": "Les régies publicitaires et les traqueurs tiers sont bloqués avant de se charger. Si un site ne marche plus, autorisez les publicités sur ce site seul dans « Ce site »."
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在第三方广告网络和跟踪器载入前将其拦截。如果某个网站无法正常使用，请按住地址栏，仅允许该网站显示广告。"
+          }
         }
       }
     },
@@ -2346,6 +3744,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ce site"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此网站"
           }
         }
       }
@@ -2357,6 +3761,12 @@
             "state": "translated",
             "value": "Ce site est introuvable. Vérifiez l'adresse."
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "找不到此网站。请检查网址。"
+          }
         }
       }
     },
@@ -2366,6 +3776,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ce site est introuvable. Nouvel essai…"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "找不到此网站。正在重试…"
           }
         }
       }
@@ -2377,6 +3793,12 @@
             "state": "translated",
             "value": "Aujourd'hui"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今天"
+          }
         }
       }
     },
@@ -2386,6 +3808,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Aujourd'hui et hier"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今天和昨天"
           }
         }
       }
@@ -2397,6 +3825,12 @@
             "state": "translated",
             "value": "Touchez une ligne pour la voir sur la page."
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "轻点列表中的一项，即可在网页上查看相应元素。"
+          }
         }
       }
     },
@@ -2406,6 +3840,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Réessayer"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重试"
           }
         }
       }
@@ -2417,6 +3857,12 @@
             "state": "translated",
             "value": "Les listes d’uBlock Origin, EasyList, EasyPrivacy, la liste de Peter Lowe et celle de wBlock, téléchargées depuis ublockorigin.github.io, pgl.yoyo.org et raw.githubusercontent.com, puis chaque semaine. Rien sur vous n’est envoyé. Si un site ne marche plus, autorisez les publicités sur ce site seul dans « Ce site »."
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lun 从 ublockorigin.github.io、pgl.yoyo.org 和 raw.githubusercontent.com 下载 uBlock Origin、EasyList、EasyPrivacy、Peter Lowe 和 wBlock 的过滤列表，并每周更新。下载时不会发送你的个人信息。如果某个网站无法正常使用，请按住地址栏，仅允许该网站显示广告。"
+          }
         }
       }
     },
@@ -2426,6 +3872,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Annuler"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "撤销"
           }
         }
       }
@@ -2437,6 +3889,12 @@
             "state": "translated",
             "value": "Déverrouiller"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "解锁"
+          }
         }
       }
     },
@@ -2446,6 +3904,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Déverrouiller vos onglets privés"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "解锁无痕标签页"
           }
         }
       }
@@ -2457,6 +3921,12 @@
             "state": "translated",
             "value": "Désépingler"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "取消固定"
+          }
         }
       }
     },
@@ -2466,6 +3936,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Vers le haut"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "向上"
           }
         }
       }
@@ -2477,6 +3953,12 @@
             "state": "translated",
             "value": "Vers le haut et la gauche"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "左上"
+          }
         }
       }
     },
@@ -2486,6 +3968,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Vers le haut et la droite"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "右上"
           }
         }
       }
@@ -2497,6 +3985,12 @@
             "state": "translated",
             "value": "Utiliser ce dégradé"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使用此渐变"
+          }
         }
       }
     },
@@ -2506,6 +4000,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Version"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "版本"
           }
         }
       }
@@ -2517,6 +4017,12 @@
             "state": "translated",
             "value": "Vidéo"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "视频"
+          }
         }
       }
     },
@@ -2526,6 +4032,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Violet"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "紫罗兰色"
           }
         }
       }
@@ -2537,6 +4049,12 @@
             "state": "translated",
             "value": "Vive"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "鲜艳"
+          }
         }
       }
     },
@@ -2546,6 +4064,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Données des sites effacées"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已清除网站数据"
           }
         }
       }
@@ -2557,6 +4081,12 @@
             "state": "translated",
             "value": "Ce que vous tapez est envoyé à %@ pendant la saisie, pour suggérer des recherches. Jamais depuis les onglets privés."
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你输入的内容会实时发送至 %@，以获取搜索建议。在无痕标签页中输入的内容不会发送。"
+          }
         }
       }
     },
@@ -2566,6 +4096,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ce que vous tapez est envoyé à l'adresse des suggestions pendant la saisie, pour suggérer des recherches. Jamais depuis les onglets privés."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你输入的内容会实时发送至搜索建议地址，以获取搜索建议。在无痕标签页中输入的内容不会发送。"
           }
         }
       }
@@ -2577,6 +4113,12 @@
             "state": "translated",
             "value": "Plus large"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "扩大范围"
+          }
         }
       }
     },
@@ -2586,6 +4128,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Avec votre Mac"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "与 Mac 同步"
           }
         }
       }
@@ -2597,6 +4145,12 @@
             "state": "translated",
             "value": "Quand Lun est sombre, les pages sans apparence sombre à elles sont assombries aussi. Les sites qui en ont une la suivent déjà. Changez-le pour un site dans Ce site."
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lun 使用深色外观时，不支持深色模式的网页也会转为深色。支持深色模式的网站会使用自带的深色外观。你可以在“此网站”中为单个网站调整此设置。"
+          }
         }
       }
     },
@@ -2606,6 +4160,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ce que vous tapez part vers ce moteur quand ce n'est pas une adresse. Rien n'est envoyé avant que vous appuyiez sur OK."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "如果输入的内容并非网址，Lun 会使用此搜索引擎搜索。轻点“前往”之前，不会发送你输入的内容。"
           }
         }
       }
@@ -2617,6 +4177,12 @@
             "state": "translated",
             "value": "Vous êtes hors ligne."
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你尚未接入互联网。"
+          }
         }
       }
     },
@@ -2626,6 +4192,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Votre iCloud est plein."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你的 iCloud 储存空间已满。"
           }
         }
       }
@@ -2637,6 +4209,12 @@
             "state": "translated",
             "value": "Vos onglets ouverts, épingles et signets peuvent vous suivre entre Lun sur votre iPad et sur votre Mac, par votre propre iCloud. Activez Synchroniser avec iCloud dans les réglages de Lun, ici et sur le Mac."
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通过你的 iCloud，Lun 可在 iPad 和 Mac 之间同步打开的标签页、固定标签页和书签。请在两台设备上打开 Lun 的“设置”，然后开启“与 iCloud 同步”。"
+          }
         }
       }
     },
@@ -2646,6 +4224,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Vos onglets ouverts, épingles et signets peuvent vous suivre entre Lun sur votre iPhone et sur votre Mac, par votre propre iCloud. Activez Synchroniser avec iCloud dans les réglages de Lun, ici et sur le Mac."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通过你的 iCloud，Lun 可在 iPhone 和 Mac 之间同步打开的标签页、固定标签页和书签。请在两台设备上打开 Lun 的“设置”，然后开启“与 iCloud 同步”。"
           }
         }
       }
@@ -2657,6 +4241,12 @@
             "state": "translated",
             "value": "Vos onglets ouverts, épingles et signets vous suivent entre Lun sur votre iPad et sur votre Mac, par votre propre iCloud. Activez aussi Synchroniser avec iCloud sur le Mac."
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lun 通过你的 iCloud 在 iPad 和 Mac 之间同步打开的标签页、固定标签页和书签。请在 Mac 上也开启“与 iCloud 同步”。"
+          }
         }
       }
     },
@@ -2666,6 +4256,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Vos onglets ouverts, épingles et signets vous suivent entre Lun sur votre iPhone et sur votre Mac, par votre propre iCloud. Activez aussi Synchroniser avec iCloud sur le Mac."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lun 通过你的 iCloud 在 iPhone 和 Mac 之间同步打开的标签页、固定标签页和书签。请在 Mac 上也开启“与 iCloud 同步”。"
           }
         }
       }
@@ -2677,6 +4273,12 @@
             "state": "translated",
             "value": "Vos onglets ouverts, épingles, favoris, moteur de recherche et apparence, identiques sur votre iPad et votre Mac, via votre propre iCloud. Chiffré de bout en bout : personne d'autre, nous compris, ne peut le lire. Jamais les onglets privés."
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通过你的 iCloud 在 iPad 和 Mac 之间同步打开的标签页、固定标签页、书签、搜索引擎和外观。同步数据采用端到端加密，除你之外的任何人（包括我们）都无法读取。无痕标签页不会同步。"
+          }
         }
       }
     },
@@ -2686,6 +4288,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Vos onglets ouverts, épingles, favoris, moteur de recherche et apparence, identiques sur votre iPhone et votre Mac, via votre propre iCloud. Chiffré de bout en bout : personne d'autre, nous compris, ne peut le lire. Jamais les onglets privés."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通过你的 iCloud 在 iPhone 和 Mac 之间同步打开的标签页、固定标签页、书签、搜索引擎和外观。同步数据采用端到端加密，除你之外的任何人（包括我们）都无法读取。无痕标签页不会同步。"
           }
         }
       }
@@ -2697,6 +4305,12 @@
             "state": "translated",
             "value": "Vos onglets"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你的标签页"
+          }
         }
       }
     },
@@ -2707,6 +4321,12 @@
             "state": "translated",
             "value": "Vos onglets, épingles, favoris et réglages quittent iCloud, pour tous les appareils. Ce qui est sur chaque appareil reste."
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "所有设备的标签页、固定标签页、书签和设置都将从 iCloud 删除。各设备上的本地数据将保留。"
+          }
         }
       }
     },
@@ -2716,6 +4336,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "en bas"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "底部"
           }
         }
       }
@@ -2733,6 +4359,12 @@
             "state": "translated",
             "value": "iOS demande avant qu'un site obtienne votre position, et vous pouvez la couper pour Lun dans les Réglages de l'iPhone."
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "网站获取你的位置前，iOS 会先征得你的同意。你也可以在 iPhone 的“设置”中关闭 Lun 的定位权限。"
+          }
         }
       }
     },
@@ -2742,6 +4374,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "au milieu"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "中部"
           }
         }
       }
@@ -2756,6 +4394,12 @@
             "state": "translated",
             "value": "ce site"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此网站"
+          }
         }
       }
     },
@@ -2766,11 +4410,853 @@
             "state": "translated",
             "value": "en haut"
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "顶部"
+          }
         }
       }
     },
     "verge.com": {
       "shouldTranslate": false
+    },
+    "%@ %lld pt": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ %lld pt"
+          }
+        }
+      }
+    },
+    "%@ swipe width": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@滑动区域宽度"
+          }
+        }
+      }
+    },
+    "%lld pt": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld pt"
+          }
+        }
+      }
+    },
+    "Address": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "地址"
+          }
+        }
+      }
+    },
+    "Address line 2": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "地址（第 2 行）"
+          }
+        }
+      }
+    },
+    "Allow ads on this site": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "允许此网站显示广告"
+          }
+        }
+      }
+    },
+    "As Android's Back: swipe in from the left or right edge of the screen to put the keyboard away, close a sheet, a menu or the sidebar, go back a page, or close a tab a page opened and return to the one that opened it. With nowhere left to go, one more swipe within 3 seconds leaves Lun. Widths are set per edge and per screen (the inner screen is the open Duo's, and iPad's); the inner screen's left edge starts 40% wider for a case's rim. While a slider moves, the edge shows the strip. The trigger distance is how far in a swipe goes before letting go goes back.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "与 Android 的返回手势一样，从屏幕左侧或右侧边缘向内滑动，可收起键盘、关闭面板、菜单或侧边栏，或返回上一页。如果当前标签页由其他标签页打开，还可将其关闭并返回原标签页。无法再返回时，3 秒内再滑一次即可退出 Lun。\n\n外屏和内屏左右两侧的滑动区域宽度均可单独设置。展开的 Duo 和 iPad 使用内屏设置。为给保护壳边框留出空间，内屏左侧的滑动区域默认加宽 40%。拖动滑块时，屏幕边缘会显示对应区域。向内滑动达到触发距离后，松手即可返回。"
+          }
+        }
+      }
+    },
+    "Back gesture": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "侧滑返回"
+          }
+        }
+      }
+    },
+    "Block floating ads": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "拦截悬浮广告（飘窗）"
+          }
+        }
+      }
+    },
+    "Both sides": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "左右两侧"
+          }
+        }
+      }
+    },
+    "City": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "城市"
+          }
+        }
+      }
+    },
+    "Company": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "公司"
+          }
+        }
+      }
+    },
+    "Couldn't send %@: %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法发送%@：%@"
+          }
+        }
+      }
+    },
+    "Country": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "国家或地区"
+          }
+        }
+      }
+    },
+    "Delete Your Info": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "删除个人信息"
+          }
+        }
+      }
+    },
+    "Download": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下载项"
+          }
+        }
+      }
+    },
+    "EasyList, Fanboy's Annoyances, EasyPrivacy, EasyList China, CJX's Annoyance List and AdGuard's Chinese and mobile filters are built in, with their page rules, so ads, trackers and floating ads are stopped before they show. Floating ads also catches the boxes a page pins over itself holding another site's ad. If a site breaks, hold the address and allow ads on that site alone.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lun 内置 EasyList、Fanboy’s Annoyances、EasyPrivacy、EasyList China、CJX’s Annoyance List，以及 AdGuard 的中文和移动设备过滤器。借助这些列表及其网页规则，Lun 可提前拦截广告、跟踪器和悬浮广告。开启“拦截悬浮广告（飘窗）”还可拦截固定在网页上方、显示其他网站广告的浮窗。如果某个网站无法正常使用，请按住地址栏，仅允许该网站显示广告。"
+          }
+        }
+      }
+    },
+    "Edges": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "屏幕边缘"
+          }
+        }
+      }
+    },
+    "Email": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "电子邮件"
+          }
+        }
+      }
+    },
+    "Fill %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "填充%@"
+          }
+        }
+      }
+    },
+    "Fill Forms": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自动填充表单"
+          }
+        }
+      }
+    },
+    "Fill In": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "填入地址栏"
+          }
+        }
+      }
+    },
+    "First name": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "名"
+          }
+        }
+      }
+    },
+    "Haptic when it will go back": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "达到触发距离时提供触感反馈"
+          }
+        }
+      }
+    },
+    "Inner screen, left": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "内屏左侧"
+          }
+        }
+      }
+    },
+    "Inner screen, right": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "内屏右侧"
+          }
+        }
+      }
+    },
+    "Kept on this device only, never in iCloud, and filled into a form only when you tap Fill.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "个人信息只保存在此设备上，不会存储到 iCloud。只有轻点“填充”后，这些信息才会填入表单。"
+          }
+        }
+      }
+    },
+    "Last name": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "姓"
+          }
+        }
+      }
+    },
+    "Left side only": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "仅左侧"
+          }
+        }
+      }
+    },
+    "Let go to open Hacker News": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "松开以打开 Hacker News"
+          }
+        }
+      }
+    },
+    "Lun forgets your name, email, phone and address.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lun 将删除你的姓名、电子邮件地址、电话号码和通讯地址。"
+          }
+        }
+      }
+    },
+    "No bookmarks yet. Add the page you're on; the ones you keep in Lun on your Mac show here too.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "还没有书签。你可以将当前页面添加到书签。你在 Mac 版 Lun 中保存的书签也会显示在这里。"
+          }
+        }
+      }
+    },
+    "No open tabs.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "没有打开的标签页。"
+          }
+        }
+      }
+    },
+    "No open tabs. On a Mac, only the Personal profile's tabs come here.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "没有打开的标签页。这里只显示 Mac 上“个人”配置文件中的标签页。"
+          }
+        }
+      }
+    },
+    "No private tabs": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "没有无痕标签页"
+          }
+        }
+      }
+    },
+    "No tabs": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "没有标签页"
+          }
+        }
+      }
+    },
+    "Not Now": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "暂不"
+          }
+        }
+      }
+    },
+    "On New tab": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "新标签页"
+          }
+        }
+      }
+    },
+    "On the open Duo's inner screen and on iPad: Safari's toolbar and a row of tabs along the top. Swipe right from the middle of the page, or tap the sidebar button, for the sidebar with the pins and the tabs; swipe left to put it away. The screen's edges still go back.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在展开的 Duo 内屏和 iPad 上，顶部会显示 Safari 式工具栏和标签栏。从网页中间向右轻扫或轻点侧边栏按钮，即可在侧边栏中查看固定标签页和其他标签页。向左轻扫可收起侧边栏。从屏幕边缘向内滑动仍可返回。"
+          }
+        }
+      }
+    },
+    "Outer screen, left": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "外屏左侧"
+          }
+        }
+      }
+    },
+    "Outer screen, right": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "外屏右侧"
+          }
+        }
+      }
+    },
+    "Page": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "网页"
+          }
+        }
+      }
+    },
+    "Page menu": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "页面菜单"
+          }
+        }
+      }
+    },
+    "Phone": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "电话"
+          }
+        }
+      }
+    },
+    "Pop-up blocked": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已拦截弹出式窗口"
+          }
+        }
+      }
+    },
+    "Postal code": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "邮政编码"
+          }
+        }
+      }
+    },
+    "Restore Default Widths and Distance": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "恢复默认宽度和触发距离"
+          }
+        }
+      }
+    },
+    "Right side only": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "仅右侧"
+          }
+        }
+      }
+    },
+    "Save": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "存储"
+          }
+        }
+      }
+    },
+    "Save %@ for forms?": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "要存储%@，以便填充表单吗？"
+          }
+        }
+      }
+    },
+    "Save as PDF": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "存储为 PDF"
+          }
+        }
+      }
+    },
+    "State or region": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "省、州或地区"
+          }
+        }
+      }
+    },
+    "Swipe again to leave": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "再滑一次退出"
+          }
+        }
+      }
+    },
+    "Swipe from the edge to go back": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "从屏幕边缘向内滑动返回"
+          }
+        }
+      }
+    },
+    "Tab %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "标签页 %lld"
+          }
+        }
+      }
+    },
+    "Tab bar, like Safari": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "顶部标签栏（Safari 式）"
+          }
+        }
+      }
+    },
+    "Tap a form's name, email or address field and Fill comes up over the keyboard. Nothing of yours goes into a page until you tap it.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "轻点表单中的姓名、电子邮件或地址输入框后，键盘上方会显示“填充”按钮。只有轻点该按钮，个人信息才会填入网页。"
+          }
+        }
+      }
+    },
+    "The sites shown above the field on a new tab. Off, a new tab is the field alone.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "选择要在新标签页地址栏上方显示的网站。两项都关闭时，新标签页只显示地址栏。"
+          }
+        }
+      }
+    },
+    "Too big for iCloud to take in one piece.": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "数据量过大，无法一次性上传至 iCloud。"
+          }
+        }
+      }
+    },
+    "Trigger distance": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "触发距离"
+          }
+        }
+      }
+    },
+    "Wide screen layout": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "宽屏布局"
+          }
+        }
+      }
+    },
+    "Your Info": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "个人信息"
+          }
+        }
+      }
+    },
+    "address": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "地址"
+          }
+        }
+      }
+    },
+    "bookmarks": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "书签"
+          }
+        }
+      }
+    },
+    "email": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "电子邮件地址"
+          }
+        }
+      }
+    },
+    "https://example.com/suggest?q=%s": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "https://example.com/suggest?q=%s"
+          }
+        }
+      }
+    },
+    "inner screen": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "内屏"
+          }
+        }
+      }
+    },
+    "left": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "左侧"
+          }
+        }
+      }
+    },
+    "now on the %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "当前使用%@"
+          }
+        }
+      }
+    },
+    "open tabs": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开的标签页"
+          }
+        }
+      }
+    },
+    "outer screen": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "外屏"
+          }
+        }
+      }
+    },
+    "phone": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "电话号码"
+          }
+        }
+      }
+    },
+    "pins": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "固定标签页"
+          }
+        }
+      }
+    },
+    "right": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "右侧"
+          }
+        }
+      }
+    },
+    "settings": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "设置"
+          }
+        }
+      }
+    },
+    "something": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "部分数据"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

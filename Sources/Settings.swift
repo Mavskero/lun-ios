@@ -89,6 +89,14 @@ struct Settings: View {
                             Shield.shared.apply(to: browser.tabs.map { $0.web.configuration.userContentController })
                         }
                     if prefs.shield {
+                        Toggle("Block floating ads", isOn: Binding(
+                            get: { FloatingAds.on },
+                            set: { on in
+                                FloatingAds.on = on
+                                Shield.shared.apply(to: browser.tabs.map { $0.web.configuration.userContentController })
+                                prefs.objectWillChange.send()
+                            }
+                        )).tint(.green)
                         Toggle("Stronger ad blocking", isOn: $lists.enabled).tint(.green)
                         if lists.enabled {
                             ListsStatus(lists: lists)
@@ -98,15 +106,20 @@ struct Settings: View {
                     if prefs.shield, lists.enabled {
                         Text("uBlock Origin's lists, EasyList, EasyPrivacy, Peter Lowe's list and wBlock's, downloaded from ublockorigin.github.io, pgl.yoyo.org and raw.githubusercontent.com, and again each week. Nothing about you is sent. If a site breaks, hold the address and allow ads on that site alone.")
                     } else {
-                        Text("Third-party ad networks and trackers are stopped before they load. If a site breaks, hold the address and allow ads on that site alone.")
+                        Text("EasyList, Fanboy's Annoyances, EasyPrivacy, EasyList China, CJX's Annoyance List and AdGuard's Chinese and mobile filters are built in, with their page rules, so ads, trackers and floating ads are stopped before they show. Floating ads also catches the boxes a page pins over itself holding another site's ad. If a site breaks, hold the address and allow ads on that site alone.")
                     }
                 }
 
                 Section {
                     Toggle("Refuse cookie banners", isOn: $prefs.refusesCookieBanners).tint(.green)
+                        .onChange(of: prefs.refusesCookieBanners) { _, _ in
+                            Shield.shared.apply(to: browser.tabs.map { $0.web.configuration.userContentController })
+                        }
                 } footer: {
                     Text("A site's cookie pop-up is answered No and closed, usually before you see it.")
                 }
+
+                BackGestureSection()
 
                 Section {
                     Toggle("Sync with iCloud", isOn: Binding(
@@ -161,9 +174,20 @@ struct Settings: View {
 
                 if browser.roomy {
                     Section {
-                        Toggle("Sidebar", isOn: $prefs.sidebar)
+                        Picker("Wide screen layout", selection: $prefs.wideLayout) {
+                            ForEach(WideLayout.allCases) { Text($0.title).tag($0) }
+                        }
+                        if prefs.wideLayout == .tabBar {
+                            Toggle("Sidebar", isOn: $prefs.topSidebar)
+                        } else {
+                            Toggle("Sidebar", isOn: $prefs.sidebar)
+                        }
                     } footer: {
-                        Text("The pins and the tabs beside the page, as on the Mac, while the screen is wide enough.")
+                        if prefs.wideLayout == .tabBar {
+                            Text("On the open Duo's inner screen and on iPad: Safari's toolbar and a row of tabs along the top. Swipe right from the middle of the page, or tap the sidebar button, for the sidebar with the pins and the tabs; swipe left to put it away. The screen's edges still go back.")
+                        } else {
+                            Text("The pins and the tabs beside the page, as on the Mac, while the screen is wide enough.")
+                        }
                     }
                 }
 

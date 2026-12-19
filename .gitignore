@@ -13,3 +13,6 @@ xcuserdata/
 # macOS
 .DS_Store
 __pycache__/
+
+# Ad blocking list tools (scripts/update-blocklists.sh)
+.tools/

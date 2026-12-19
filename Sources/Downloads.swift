@@ -101,7 +101,7 @@ final class Downloads: NSObject, ObservableObject, WKDownloadDelegate {
     ) async -> URL? {
         let folder = Downloads.folder
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        let name = suggestedFilename.isEmpty ? "Download" : suggestedFilename
+        let name = suggestedFilename.isEmpty ? String(localized: "Download") : suggestedFilename
         // Never over a file already there: "name 2.pdf", "name 3.pdf"…
         var target = folder.appendingPathComponent(name)
         let stem = target.deletingPathExtension().lastPathComponent
@@ -178,7 +178,7 @@ final class PDFActivity: UIActivity {
         super.init()
     }
 
-    override var activityTitle: String? { "Save as PDF" }
+    override var activityTitle: String? { String(localized: "Save as PDF") }
     override var activityImage: UIImage? { UIImage(systemName: "doc.richtext") }
     override var activityType: UIActivity.ActivityType? { .init("com.lunbrowser.lun.pdf") }
     override class var activityCategory: UIActivity.Category { .action }
@@ -191,7 +191,7 @@ final class PDFActivity: UIActivity {
                 activityDidFinish(false)
                 return
             }
-            let name = (tab.title.isEmpty ? "Page" : tab.title)
+            let name = (tab.title.isEmpty ? String(localized: "Page") : tab.title)
                 .replacingOccurrences(of: "/", with: "-")
                 .prefix(80)
             tab.web.createPDF { [weak self] result in

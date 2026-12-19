@@ -184,7 +184,9 @@ final class Tab: NSObject, ObservableObject, Identifiable {
         self.key = key
         web = WKWebView(frame: .zero, configuration: configuration ?? Web.configuration())
         super.init()
-        web.allowsBackForwardNavigationGestures = true
+        // Back is the window's Android-style swipe (EdgeBack.swift) while it is on.
+        web.allowsBackForwardNavigationGestures = !EdgeBackPreferences.enabled
+        EdgeBackMedia.register(web)
         // See-through until the page has drawn: an empty web view paints
         // white, which flashed in dark mode before every first page.
         web.isOpaque = false

@@ -8,6 +8,12 @@
             "state": "translated",
             "value": "Un site que vous ouvrez demande la caméra, pour un appel vidéo ou une photo. Lun vous demande d'abord, à chaque fois sauf si vous en décidez autrement dans « Ce site »."
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你打开的网站请求使用相机拍照或进行视频通话。除非你在“此网站”中另有设置，否则 Lun 每次都会先征得你的同意。"
+          }
         }
       }
     },
@@ -17,6 +23,12 @@
           "stringUnit": {
             "state": "translated",
             "value": "Les onglets privés verrouillés s'ouvrent avec Face ID."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lun 使用 Face ID 解锁无痕标签页。"
           }
         }
       }
@@ -28,6 +40,12 @@
             "state": "translated",
             "value": "Un site que vous ouvrez demande où vous êtes, pour une carte ou un magasin proche. Elle n'est transmise qu'à ce site, jamais conservée par Lun."
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你打开的网站请求获取你的位置，以便在地图上定位或查找附近的商店。Lun 只会将位置信息提供给该网站，不会保留这些信息。"
+          }
         }
       }
     },
@@ -38,6 +56,12 @@
             "state": "translated",
             "value": "Un site que vous ouvrez demande le micro, pour un appel ou un message vocal. Lun vous demande d'abord, à chaque fois sauf si vous en décidez autrement dans « Ce site »."
           }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你打开的网站请求使用麦克风进行通话或录制语音信息。除非你在“此网站”中另有设置，否则 Lun 每次都会先征得你的同意。"
+          }
         }
       }
     },
@@ -47,6 +71,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Pour enregistrer une image d’une page dans vos photos, quand vous choisissez Enregistrer dans Photos."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "当你选择“存储到照片”时，Lun 需要将网页上的图像存储到你的照片图库。"
+          }
+        }
+      }
+    },
+    "CFBundleDisplayName": {
+      "extractionState": "manual",
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lun"
           }
         }
       }

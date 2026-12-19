@@ -142,7 +142,7 @@
 			preferredProjectObjectVersion = 77;
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
-			knownRegions = (en, Base, fr);
+			knownRegions = (en, Base, fr, "zh-Hans");
 			mainGroup = 6964C0E7B2F2553089A68FEC;
 			productRefGroup = D9A9174B6FD550C69B4C0878 /* Products */;
 			projectDirPath = "";

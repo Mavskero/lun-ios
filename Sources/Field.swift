@@ -10,6 +10,9 @@ import SwiftUI
 struct Field: View {
     @ObservedObject var browser: Browser
     let space: Namespace.ID
+    /// Under Safari's toolbar (TopBar.swift): the field first, what it
+    /// thinks you mean below it, and pushed up to put away.
+    var top = false
 
     @FocusState private var typing: Bool
     @State private var shake: CGFloat = 0
@@ -31,29 +34,31 @@ struct Field: View {
 
     var body: some View {
         VStack(spacing: 8) {
-            Spacer(minLength: 0)
+            if top { field }
+            if !top { Spacer(minLength: 0) }
 
             if !(browser.offers.isEmpty && browser.searches.isEmpty) {
                 offers
-                    .transition(.scale(0.98, anchor: .bottom).combined(with: .opacity))
+                    .transition(.scale(0.98, anchor: top ? .top : .bottom).combined(with: .opacity))
             } else if blank, browser.typed.isEmpty {
                 // A new tab: where one usually goes, ready to be tapped.
                 Start(browser: browser)
                     .transition(.opacity)
             }
 
-            field
+            if top { Spacer(minLength: 0) } else { field }
         }
         .padding(.horizontal, 14)
         .padding(.bottom, 10)
+        .padding(.top, top ? 10 : 0)
         .offset(y: drop)
         .gesture(
             DragGesture(minimumDistance: 12)
                 .onChanged { value in
-                    drop = max(0, value.translation.height)
+                    drop = top ? min(0, value.translation.height) : max(0, value.translation.height)
                 }
                 .onEnded { value in
-                    let landing = value.translation.height + value.velocity.height * 0.15
+                    let landing = (value.translation.height + value.velocity.height * 0.15) * (top ? -1 : 1)
                     if landing > 90 {
                         browser.dismiss()
                     }

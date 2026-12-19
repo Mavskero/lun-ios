@@ -19,6 +19,19 @@ final class Shield: ObservableObject {
     /// until they are, and until they are ready.
     private(set) var extra: [WKContentRuleList] = []
 
+    /// The lists that ship in the bundle (Sources/Blocklists, the same as
+    /// Sailfish's plus the Chinese ones, scripts/update-blocklists.sh), by
+    /// category: compiled once per version of them, then looked up.
+    private(set) var bundled: [BlockingCategory: [WKContentRuleList]] = [:]
+
+    /// What the lists can't say as content rules (PageShield.swift), read
+    /// from the bundle the first time a page asks.
+    private lazy var pageShield: PageShield? = PageShield.bundled()
+
+    /// The host each tab's scripts were last built for, so a switch flipped
+    /// in Settings puts back the same site's scripts.
+    private let hosts = NSMapTable<WKUserContentController, NSString>.weakToStrongObjects()
+
     /// Every open tab's controller, and whether the lists are on for the
     /// page it is on. Held weakly: a closed tab simply drops out. A list
     /// that arrives later, the built-in one at launch or the bigger ones
@@ -65,12 +78,29 @@ final class Shield: ObservableObject {
         // cookie banners' (whatever this switch says), YouTube's, and
         // (Browser.armHiding) what is hidden on the site.
         let site = host.map { $0.hasPrefix("www.") ? String($0.dropFirst(4)) : $0 }
+        hosts.setObject((host ?? "") as NSString, forKey: controller)
         controller.removeAllUserScripts()
         controller.addUserScript(Web.callout)
         Autoconsent.arm(controller)
         Autofill.arm(controller)
-        if on { YouTubeAds.scripts(for: site).forEach(controller.addUserScript) }
+        if on {
+            YouTubeAds.scripts(for: site).forEach(controller.addUserScript)
+            pageScripts(for: host).forEach(controller.addUserScript)
+        }
         attach(controller, on: on)
+    }
+
+    /// The categories of bundled rules a page gets while blocking is on for
+    /// it: ads and trackers always, cookie banners while Lun refuses them.
+    private var categories: Set<BlockingCategory> {
+        Autoconsent.on ? [.ads, .trackers, .cookieBanners] : [.ads, .trackers]
+    }
+
+    /// PageShield's scripts for the site, and the floating ad catcher.
+    private func pageScripts(for host: String?) -> [WKUserScript] {
+        var scripts = pageShield?.scripts(for: host ?? "", categories: categories) ?? []
+        if FloatingAds.on { scripts.append(FloatingAds.script) }
+        return scripts
     }
 
     /// The rule lists on or off for one tab. Shield is the only thing that
@@ -81,7 +111,64 @@ final class Shield: ObservableObject {
         controller.removeAllContentRuleLists()
         guard on else { return }
         if let list { controller.add(list) }
+        for category in BlockingCategory.allCases where categories.contains(category) {
+            bundled[category, default: []].forEach(controller.add)
+        }
         extra.forEach(controller.add)
+    }
+
+    /// The bundled lists: last launch's, straight from WebKit's store, and
+    /// whichever are missing (a first launch, new lists in an update)
+    /// compiled one at a time, as WebKit's compiler is hungry. Tabs open
+    /// meanwhile get them as they are ready.
+    private func prepareBundled() {
+        guard let manifest = BlocklistManifest.bundled(), let store = WKContentRuleListStore.default() else { return }
+        Task {
+            var found: [BlockingCategory: [WKContentRuleList]] = [:]
+            var missing: [BlocklistManifest.List] = []
+            for entry in manifest.lists {
+                if let list = await Self.lookUp(manifest.identifier(for: entry), in: store) {
+                    found[entry.category, default: []].append(list)
+                } else {
+                    missing.append(entry)
+                }
+            }
+            if !found.isEmpty {
+                bundled = found
+                reattach()
+            }
+            for entry in missing {
+                guard let url = Bundle.main.url(forResource: entry.name, withExtension: "json"),
+                      let json = await Task.detached(priority: .utility, operation: { try? String(contentsOf: url, encoding: .utf8) }).value,
+                      let list = await Self.compile(json, as: manifest.identifier(for: entry), in: store)
+                else { continue }
+                found[entry.category, default: []].append(list)
+                bundled = found
+                reattach()
+            }
+            // Lists of an older version of the bundle.
+            let current = Set(manifest.lists.map(manifest.identifier(for:)))
+            let names = await withCheckedContinuation { done in
+                store.getAvailableContentRuleListIdentifiers { done.resume(returning: $0 ?? []) }
+            }
+            for name in names where name.hasPrefix("lun-block-") && !current.contains(name) {
+                store.removeContentRuleList(forIdentifier: name) { _ in }
+            }
+        }
+    }
+
+    private static func lookUp(_ name: String, in store: WKContentRuleListStore) async -> WKContentRuleList? {
+        await withCheckedContinuation { done in
+            store.lookUpContentRuleList(forIdentifier: name) { list, _ in done.resume(returning: list) }
+        }
+    }
+
+    private static func compile(_ json: String, as name: String, in store: WKContentRuleListStore) async -> WKContentRuleList? {
+        await withCheckedContinuation { done in
+            store.compileContentRuleList(forIdentifier: name, encodedContentRuleList: json) { list, _ in
+                done.resume(returning: list)
+            }
+        }
     }
 
     /// Every open tab, put right after a list arrived or went.
@@ -160,6 +247,7 @@ final class Shield: ObservableObject {
 
     func compile() {
         guard list == nil else { return }
+        prepareBundled()
         trouble = nil
         var rules: [[String: Any]] = Shield.unwanted.map { domain in
             [
@@ -230,8 +318,13 @@ final class Shield: ObservableObject {
             controller.addUserScript(Web.callout)
             Autoconsent.arm(controller)
             Autofill.arm(controller)
-            if enabled { YouTubeAds.scripts(for: nil).forEach(controller.addUserScript) }
-            attach(controller, on: enabled)
+            let host = hosts.object(forKey: controller).map { String($0) }
+            let on = enabled && !isPaused(on: host)
+            if on {
+                YouTubeAds.scripts(for: nil).forEach(controller.addUserScript)
+                pageScripts(for: host).forEach(controller.addUserScript)
+            }
+            attach(controller, on: on)
         }
     }
 }

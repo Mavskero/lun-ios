@@ -92,7 +92,16 @@ final class Browser: NSObject, ObservableObject {
     let chrome = Chrome()
     /// The screen's safe area, for telling each page how much of it the
     /// status bar and the pill cover.
-    var safe = EdgeInsets() { didSet { if safe != oldValue { cover(); rail = Rail.of(safe) } } }
+    var safe = EdgeInsets() { didSet { if safe != oldValue { cover(); rail = topBar ? Rail() : Rail.of(safe) } } }
+    /// Safari's toolbar and row of tabs along the top (TopBar.swift): no
+    /// pill at the foot to make room for, and no rail beside the page.
+    @Published var topBar = false {
+        didSet {
+            guard topBar != oldValue else { return }
+            rail = topBar ? Rail() : Rail.of(safe)
+            cover()
+        }
+    }
     /// The column beside the camera, where the Duo's screens have one.
     @Published private(set) var rail = Rail()
 
@@ -446,6 +455,11 @@ final class Browser: NSObject, ObservableObject {
     }
 
     private func cover(_ tab: Tab) {
+        if topBar {
+            // The bars are above the page, not over it: only the home bar.
+            tab.cover(top: 0, bottom: safe.bottom, least: safe.bottom, most: safe.bottom)
+            return
+        }
         guard safe.bottom > 0 || safe.top > 0 else { return }
         let foot = Metrics.foot(safe.bottom)
         let least = Metrics.footFolded(safe.bottom)
@@ -1310,25 +1324,57 @@ final class Chrome: ObservableObject {
     /// Told whenever the fold changes, for what the page is told it covers.
     var moved: (() -> Void)?
 
-    /// How far a page has to travel to fold the pill all the way.
-    private let travel: CGFloat = 44
+    /// How far a page has to travel to fold the pill all the way, were the
+    /// finger to carry it the whole way (it carries it a third, below).
+    private let travel: CGFloat = 66
+
+    /// Safari's fold, measured frame by frame from a recording of it on the
+    /// Duo: the bar follows the scroll for the first third of the way, then
+    /// lets go and a critically damped spring (about a third of a second)
+    /// takes it the rest, carrying on at the speed the finger left it. The
+    /// same both ways.
+    private let commit: CGFloat = 1.0 / 3
+
+    /// How fast the fold was moving under the finger, per second, for the
+    /// spring to carry on from.
+    private var velocity: CGFloat = 0
+    private var lastStep: CFTimeInterval = 0
 
     func follow(_ event: Scrolled) {
         switch event {
         case .by(let delta):
-            stopTween()
+            if link != nil {
+                // Already let go: a scroll the same way rides along with the
+                // spring; one the other way takes the bar back from it.
+                if (delta > 0 && tweenTo == 1) || (delta < 0 && tweenTo == 0) { return }
+                stopTween()
+            }
             let next = min(1, max(0, fold + delta / travel))
+            let now = CACurrentMediaTime()
+            let step = now - lastStep
+            velocity = step > 0 && step < 0.1 ? 0.6 * velocity + 0.4 * (next - fold) / CGFloat(step) : 0
+            lastStep = now
             // Scrolling back up opens it: the page hears the open cover at
             // once, so its bar is up before the pill grows into it.
             if delta < 0, next < fold, !opening { opening = true; moved?() }
             if delta > 0, opening { opening = false }
             if next != fold { fold = next }
+            // A third of the way: the spring finishes it.
+            if delta > 0, fold < 1, fold >= commit {
+                folded = true
+                tween(to: 1)
+            } else if delta < 0, fold > 0, fold <= 1 - commit {
+                folded = false
+                tween(to: 0)
+            }
         case .top:
             unfold(animated: true)
         case .rest:
+            guard link == nil else { return }
             let target: CGFloat = fold > 0.5 ? 1 : 0
             folded = target == 1
             guard target != fold else { return }
+            velocity = 0
             tween(to: target)
         }
     }
@@ -1356,7 +1402,12 @@ final class Chrome: ObservableObject {
     private var tweenFrom: CGFloat = 0
     private var tweenTo: CGFloat = 0
     private var tweenStart: CFTimeInterval = 0
-    private let tweenLength: CFTimeInterval = 0.32
+    private var tweenVelocity: CGFloat = 0
+    /// Long enough for the spring to come to rest (ωt ≈ 9).
+    private let tweenLength: CFTimeInterval = 0.5
+    /// The spring's natural frequency: Safari's settles in about 0.33 s
+    /// (SwiftUI's response 0.36, damping 1).
+    private let omega: CGFloat = 17.5
 
     /// The fold the page is told it's under: open as soon as the pill sets
     /// off to open, where the pill is otherwise.
@@ -1371,10 +1422,11 @@ final class Chrome: ObservableObject {
     private var opening = false
 
     private func value(at time: CFTimeInterval) -> CGFloat {
-        let t = max(0, min(1, (time - tweenStart) / tweenLength))
-        // Ease out, quick away and soft at the end, like the settle spring.
-        let eased = 1 - pow(1 - t, 3)
-        return tweenFrom + (tweenTo - tweenFrom) * CGFloat(eased)
+        let t = CGFloat(max(0, min(tweenLength, time - tweenStart)))
+        // Critically damped: no overshoot, starting at the finger's speed.
+        let offset = tweenFrom - tweenTo
+        let x = tweenTo + (offset + (tweenVelocity + omega * offset) * t) * exp(-omega * t)
+        return min(1, max(0, x))
     }
 
     private func tween(to target: CGFloat) {
@@ -1384,6 +1436,9 @@ final class Chrome: ObservableObject {
         tweenFrom = fold
         tweenTo = target
         tweenStart = CACurrentMediaTime()
+        // Only the finger's speed toward the target carries over.
+        tweenVelocity = (target - fold) * velocity > 0 ? max(-8, min(8, velocity)) : 0
+        velocity = 0
         let wasOpening = opening
         opening = target < fold
         defer { if opening != wasOpening { moved?() } }
@@ -1401,8 +1456,8 @@ final class Chrome: ObservableObject {
     }
 
     fileprivate func step(_ now: CFTimeInterval) {
-        let next = value(at: now)
         let done = now - tweenStart >= tweenLength
+        let next = done ? tweenTo : value(at: now)
         if done { stopTween() }
         if next != fold { fold = next }
     }

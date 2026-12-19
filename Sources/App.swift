@@ -48,6 +48,9 @@ struct SearchApp: App {
 
 struct ContentView: View {
     @ObservedObject var browser: Browser
+    /// Safari's toolbar and tabs are along the top (TopBar.swift): no pill
+    /// at the foot, and what came up from the pill comes down from the top.
+    var topBar = false
     @ObservedObject private var sync = Sync.shared
     @ObservedObject private var prefs = Prefs.shared
 
@@ -185,7 +188,7 @@ struct ContentView: View {
                             if let tab = browser.active { PageFade(tab: tab) } else { Fade() }
                         }
                     }
-                    .opacity(Double(max(0, 1 - min(1, lift) * 5)))
+                    .opacity(topBar ? 0 : Double(max(0, 1 - min(1, lift) * 5)))
                     .allowsHitTesting(false)
                     .ignoresSafeArea()
 
@@ -196,7 +199,7 @@ struct ContentView: View {
                 // tabs: where you are becomes New tab, Back leaves by the
                 // side, Tabs becomes Bookmarks. Never put away and brought
                 // back: it changes where it stands.
-                if let tab = browser.active {
+                if let tab = browser.active, !topBar {
                     Pill(
                         tab: tab,
                         chrome: browser.chrome,
@@ -271,12 +274,13 @@ struct ContentView: View {
                     // 669 points high) made the stack taller, and the pill
                     // sank under the home bar.
                     Color.clear
-                        .overlay(alignment: .bottom) {
+                        .overlay(alignment: topBar ? .top : .bottom) {
                             Held(browser: browser, tab: tab) {
                                 withAnimation(Motion.settle) { browser.holding = false }
                             }
-                            .padding(.bottom, Metrics.pill + 18)
-                            .scaleEffect(browser.holding ? 1 : 0.9, anchor: .bottom)
+                            .padding(.bottom, topBar ? 0 : Metrics.pill + 18)
+                            .padding(.top, topBar ? 8 : 0)
+                            .scaleEffect(browser.holding ? 1 : 0.9, anchor: topBar ? .top : .bottom)
                             .opacity(browser.holding ? 1 : 0)
                             .allowsHitTesting(browser.holding)
                             .accessibilityHidden(!browser.holding)
@@ -294,17 +298,19 @@ struct ContentView: View {
                     }
                     .padding(.trailing, rail.on && !rail.leading ? 8 : 16)
                     .padding(.leading, rail.on && rail.leading ? 8 : 16)
-                    .padding(.bottom, Metrics.pill + 18)
-                    .frame(maxWidth: rail.on ? .infinity : Metrics.bar, maxHeight: .infinity,
-                           alignment: rail.on && rail.leading ? .bottomLeading : .bottomTrailing)
-                    .scaleEffect(browser.tabsMenu ? 1 : 0.9, anchor: rail.on && rail.leading ? .bottomLeading : .bottomTrailing)
+                    .padding(.bottom, topBar ? 0 : Metrics.pill + 18)
+                    .padding(.top, topBar ? 8 : 0)
+                    .frame(maxWidth: rail.on || topBar ? .infinity : Metrics.bar, maxHeight: .infinity,
+                           alignment: topBar ? .topTrailing : rail.on && rail.leading ? .bottomLeading : .bottomTrailing)
+                    .scaleEffect(browser.tabsMenu ? 1 : 0.9, anchor: topBar ? .topTrailing : rail.on && rail.leading ? .bottomLeading : .bottomTrailing)
                     .opacity(browser.tabsMenu ? 1 : 0)
                     .allowsHitTesting(browser.tabsMenu)
                     .accessibilityHidden(!browser.tabsMenu)
                 }
 
-                Field(browser: browser, space: space)
-                    .frame(maxWidth: Metrics.bar)
+                Field(browser: browser, space: space, top: topBar)
+                    .frame(maxWidth: topBar ? 640 : Metrics.bar)
+                    .frame(maxHeight: .infinity, alignment: topBar ? .top : .bottom)
                     // Above the keyboard, by the keyboard's own measure: this
                     // view ignores it, so nothing else moves when it comes
                     // and goes.
@@ -324,7 +330,7 @@ struct ContentView: View {
                 DownloadButton()
                     .padding(.trailing, rail.on && !rail.leading ? (rail.width - 44) / 2 : 18)
                     .padding(.leading, rail.on && rail.leading ? (rail.width - 44) / 2 : 18)
-                    .padding(.bottom, Metrics.pill + 22)
+                    .padding(.bottom, topBar ? 16 : Metrics.pill + 22)
                     // Over Tabs where the bar ends, not at the screen's edge.
                     .frame(maxWidth: rail.on ? .infinity : Metrics.bar, maxHeight: .infinity,
                            alignment: rail.on && rail.leading ? .bottomLeading : .bottomTrailing)
@@ -341,8 +347,8 @@ struct ContentView: View {
                 // A form sent: Save what Your Info hasn't, over the pill.
                 if !browser.editing, !browser.showingTabs, !browser.finding {
                     SaveInfoPrompt(active: browser.active?.web)
-                        .frame(maxWidth: Metrics.bar)
-                        .padding(.bottom, Metrics.pill + 22)
+                        .frame(maxWidth: topBar ? 640 : Metrics.bar)
+                        .padding(.bottom, topBar ? 16 : Metrics.pill + 22)
                 }
 
                 if let words = browser.toast {
@@ -352,7 +358,7 @@ struct ContentView: View {
                         .padding(.horizontal, 15)
                         .padding(.vertical, 9)
                         .background(Glass(shape: Capsule()))
-                        .padding(.bottom, Metrics.pill + 22)
+                        .padding(.bottom, topBar ? 16 : Metrics.pill + 22)
                         .transition(.move(edge: .bottom).combined(with: .opacity))
                         .allowsHitTesting(false)
                 }
@@ -744,7 +750,7 @@ struct ContentView: View {
     private func heading(width: CGFloat) -> String? {
         guard abs(walk) > width * 0.33 else { return nil }
         if let there = browser.neighbour(walk < 0 ? 1 : -1) { return there.short }
-        return walk < 0 ? "New tab" : nil
+        return walk < 0 ? String(localized: "New tab") : nil
     }
 
     private func walking(_ moved: CGFloat, width: CGFloat) {
