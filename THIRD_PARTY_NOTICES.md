@@ -396,3 +396,29 @@ Exhibit B - "Incompatible With Secondary Licenses" Notice
   This Source Code Form is "Incompatible With Secondary Licenses", as
   defined by the Mozilla Public License, v. 2.0.
 ```
+
+---
+
+## Added in the Mavskero personal build
+
+### Sailfish Browser (PageShield, scriptlets, page-shield.py)
+
+`Sources/PageShield.swift`, `Sources/PageShieldScriptlets.swift` and `scripts/page-shield.py` are adapted from
+Sailfish Browser for iOS (https://github.com/SailfishBrowser/iOS), Copyright the Sailfish authors, licensed under
+the Apache License 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Changes: Lun's names and file layout, no
+timing counters, the build script made tolerant of malformed AdGuard rules.
+
+### Filter lists (Sources/Blocklists, Sources/PageShield)
+
+Converted to WebKit content rules and per-domain page rules with AdGuard SafariConverterLib (a build tool, not part
+of the app) by `scripts/update-blocklists.sh`.
+
+- EasyList, EasyPrivacy — The EasyList authors, https://easylist.to/ — CC BY-SA 3.0 (dual GPLv3). Files derived
+  from them (`block-easylist.json`, `block-easyprivacy.json`, `pageshield-ads.json`, `pageshield-trackers.json`)
+  are themselves CC BY-SA 3.0; this covers that rule data only, not the app's code.
+- Fanboy's Annoyance List, EasyList Cookie List — Fanboy and the EasyList authors, https://secure.fanboy.co.nz/ —
+  CC BY 3.0. The annoyance list's lines shared with the cookie list are removed.
+- EasyList China — https://easylist-downloads.adblockplus.org/easylistchina.txt — CC BY-SA 3.0 / GPLv3.
+- CJX's Annoyance List — https://github.com/cjx82630/cjxlist — LGPL-3.0.
+- AdGuard Chinese filter and AdGuard Mobile Ads filter — AdGuard, https://github.com/AdguardTeam/AdguardFilters —
+  GPL-3.0.
