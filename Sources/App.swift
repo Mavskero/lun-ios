@@ -131,7 +131,7 @@ struct ContentView: View {
                 deck(width: pageWidth, top: geo.safeAreaInsets.top, rail: rail)
                     .frame(width: width, alignment: rail.leading ? .trailing : .leading)
                     .background(alignment: rail.leading ? .leading : .trailing) {
-                        // Empty pages share a single gradient across the
+                        // Empty pages share a single background across the
                         // whole screen, including the clock and controls.
                         if rail.on, let tab = browser.active {
                             RailBand(tab: tab, width: rail.width)
@@ -144,13 +144,14 @@ struct ContentView: View {
                 // The dim, the pill and the field are always there, shown and
                 // hidden by opacity rather than put in and taken out: a view
                 // taken out mid-change was leaving in one frame.
-                // The aura, not white: the page shows through it warmed,
-                // and a new tab's aura under it stays the same aura.
-                Aura().opacity(0.82)
-                    .ignoresSafeArea()
-                    .onTapGesture { browser.dismiss() }
-                    .opacity(browser.editing ? 1 : 0)
-                    .allowsHitTesting(browser.editing)
+                if let tab = browser.active {
+                    AddressBackdrop(tab: tab)
+                        .ignoresSafeArea()
+                        .contentShape(Rectangle())
+                        .onTapGesture { browser.dismiss() }
+                        .opacity(browser.editing ? 1 : 0)
+                        .allowsHitTesting(browser.editing)
+                }
 
                 // The cards and the pins, under the page as it shrinks.
                 sheet(.tabs, size: CGSize(width: width, height: geo.size.height), screen: page, pageX: pageX, anchor: anchor)
@@ -927,7 +928,7 @@ struct RailBand: View {
 
     var body: some View {
         if tab.isBlank {
-            Aura()
+            HomeBackground()
         } else {
             ((tab.failure != nil ? nil : tab.railColour).map { Color(uiColor: $0) } ?? Palette.ground)
                 .frame(width: width)

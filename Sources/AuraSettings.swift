@@ -28,6 +28,10 @@ struct AppearancePage: View {
                     .tint(.green)
             }
 
+            Section {
+                HomeBackgroundRow()
+            }
+
             Section("Colours") {
                 tiles(AuraLook.colours.indices.map { index in index == 0 ? AuraChoice.none : .colour(index) })
             }
@@ -37,7 +41,7 @@ struct AppearancePage: View {
             } header: {
                 Text("Gradients")
             } footer: {
-                Text("Behind the tabs, a new tab and the field. Pages keep their own colours.")
+                Text("The theme applies to the tab switcher and address field. A custom start page picture takes priority.")
             }
 
             // With no colour there is nothing to strengthen.

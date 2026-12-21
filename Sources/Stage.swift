@@ -35,10 +35,10 @@ struct Page: View {
     var body: some View {
         ZStack(alignment: .top) {
             WebStage(tab: tab.isBlank ? nil : tab, keyboardAccessory: keyboardAccessory)
-                // A new tab is Lun's, not a page's: the aura under the field.
+                // On the outer screen RailBand draws the whole background.
                 .background {
                     if !tab.isBlank { Palette.ground }
-                    else if edges == .all { Aura() }
+                    else if edges == .all { HomeBackground() }
                 }
                 .ignoresSafeArea(edges: edges)
             Band(tint: tab.isBlank || tab.failure != nil ? nil : tab.behindClock, height: top)

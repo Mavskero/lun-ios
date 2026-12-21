@@ -490,6 +490,22 @@
         }
       }
     },
+    "Blur Background": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "模糊背景"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flouter l’arrière-plan"
+          }
+        }
+      }
+    },
     "Bookmarks": {
       "localizations": {
         "fr": {
@@ -566,6 +582,54 @@
           "stringUnit": {
             "state": "translated",
             "value": "Annuler le téléchargement"
+          }
+        }
+      }
+    },
+    "Center Image": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "图片居中"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Centrer l’image"
+          }
+        }
+      }
+    },
+    "Choose from Files": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "从文件选择"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisir dans Fichiers"
+          }
+        }
+      }
+    },
+    "Choose from Photos": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "从相册选择"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisir dans Photos"
           }
         }
       }
@@ -794,6 +858,22 @@
         }
       }
     },
+    "Couldn't update the background": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法更新主页背景"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible de mettre à jour l’arrière-plan"
+          }
+        }
+      }
+    },
     "Custom Gradient": {
       "localizations": {
         "fr": {
@@ -806,6 +886,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "自定义渐变"
+          }
+        }
+      }
+    },
+    "Custom Image": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自选图片"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Image personnalisée"
           }
         }
       }
@@ -1082,6 +1178,22 @@
         }
       }
     },
+    "Drag either preview to adjust the crop. Changes are saved automatically.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "拖动任一预览图可调整显示区域，更改会自动保存。"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Faites glisser l’un des aperçus pour recadrer l’image. Les modifications sont enregistrées automatiquement."
+          }
+        }
+      }
+    },
     "Dusk": {
       "localizations": {
         "fr": {
@@ -1110,6 +1222,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "余烬"
+          }
+        }
+      }
+    },
+    "Fade Image": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "图片淡化"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Atténuer l’image"
           }
         }
       }
@@ -1158,6 +1286,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Vos fichiers apparaissent ici et dans Fichiers sous Sur mon iPhone › Lun › Downloads."
+          }
+        }
+      }
+    },
+    "Follow Theme": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "跟随主题"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suivre le thème"
           }
         }
       }
@@ -1414,6 +1558,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "在其他 App 中轻点链接时，链接会在 Lun 中打开。请前往“设置”，在“浏览器 App”下选择 Lun。"
+          }
+        }
+      }
+    },
+    "Lun saves a copy on this device. Your original stays unchanged.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lun 仅在此设备上保存图片副本，原图不受影响。"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lun conserve une copie sur cet appareil. L’original reste intact."
           }
         }
       }
@@ -3194,6 +3354,22 @@
         }
       }
     },
+    "Preparing image…": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在处理图片…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Préparation de l’image…"
+          }
+        }
+      }
+    },
     "Preview": {
       "localizations": {
         "zh-Hans": {
@@ -3446,6 +3622,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "重新打开已关闭的标签页"
+          }
+        }
+      }
+    },
+    "Restore Theme Background": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "恢复主题背景"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rétablir l’arrière-plan du thème"
           }
         }
       }
@@ -4010,6 +4202,22 @@
         }
       }
     },
+    "Start Page Background": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "主页背景"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arrière-plan de la page de démarrage"
+          }
+        }
+      }
+    },
     "Start Page Bookmarks": {
       "localizations": {
         "zh-Hans": {
@@ -4394,6 +4602,22 @@
         }
       }
     },
+    "The previous background is still in use. Try again or choose another image.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已保留原来的背景。请重试或选择其他图片。"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L’arrière-plan précédent est conservé. Réessayez ou choisissez une autre image."
+          }
+        }
+      }
+    },
     "The site isn't answering.": {
       "localizations": {
         "fr": {
@@ -4438,6 +4662,38 @@
           "stringUnit": {
             "state": "translated",
             "value": "无法信任此网站的安全连接。"
+          }
+        }
+      }
+    },
+    "The start page follows your theme until you choose a picture.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未选择图片时，主页使用当前主题的背景。"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La page de démarrage suit votre thème tant que vous n’avez pas choisi d’image."
+          }
+        }
+      }
+    },
+    "The theme applies to the tab switcher and address field. A custom start page picture takes priority.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "主题配色用于标签页总览和地址栏。设置了主页图片后，主页优先显示该图片。"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le thème s’applique au sélecteur d’onglets et à la barre d’adresse. L’image choisie est prioritaire sur la page de démarrage."
           }
         }
       }
