@@ -41,8 +41,9 @@ struct Field: View {
                 offers
                     .transition(.scale(0.98, anchor: top ? .top : .bottom).combined(with: .opacity))
             } else if blank, browser.typed.isEmpty {
-                // A new tab: where one usually goes, ready to be tapped.
+                // Only the bookmarks picked for the start page.
                 Start(browser: browser)
+                    .padding(browser.rail.edge, browser.rail.on ? browser.rail.width : 0)
                     .transition(.opacity)
             }
 
@@ -67,9 +68,10 @@ struct Field: View {
         )
         // Always there, hidden while the pill shows: it takes the caret when
         // it's raised and gives it back when it's put away.
-        .onChange(of: browser.editing, initial: true) { _, raised in
-            typing = raised
-            guard raised else { return }
+        .onChange(of: browser.editing, initial: true) { _, _ in
+            // An incoming link can close the field during its first layout.
+            typing = browser.editing
+            guard browser.editing else { return }
             // Selected once the field has the caret: before, the focus
             // change drops it. Sent to whatever has the caret: the field.
             DispatchQueue.main.async {
@@ -173,6 +175,7 @@ struct Field: View {
                 TextField("", text: $browser.typed)
                     .textFieldStyle(.plain)
                     .foregroundStyle(Palette.ink)
+                    .disabled(!browser.editing)
                     .focused($typing)
                     .keyboardType(.webSearch)
                     .textInputAutocapitalization(.never)
@@ -215,162 +218,52 @@ struct Field: View {
     }
 }
 
-/// A new tab's few suggestions before anything is typed: the bookmarks at
-/// the top of the list, then the sites visited most. Nothing if there are
-/// none yet: no sponsored tiles, no news.
+/// A new tab stays empty until the user chooses bookmarks.
 struct Start: View {
     @ObservedObject var browser: Browser
     @ObservedObject private var bookmarks = Bookmarks.shared
-    @ObservedObject private var prefs = Prefs.shared
-    @State private var icons: [String: UIImage] = [:]
-
-    /// The top of the bookmarks, folders as well as sites, in their order.
-    /// Each keeps its own place: two on one site are two tiles, not one
-    /// tile and a hole.
-    private var marks: [Bookmark] {
-        var seen = Set<String>()
-        return bookmarks.roots.filter { mark in
-            if mark.isFolder { return true }
-            guard let raw = mark.url, URL(string: raw) != nil else { return false }
-            return seen.insert(raw).inserted
-        }
-        .prefix(8)
-        .map { $0 }
-    }
-
-    private var favourites: [Suggestion] {
-        marks.compactMap { mark in
-            guard let raw = mark.url, let url = URL(string: raw) else { return nil }
-            return Suggestion(key: raw, title: mark.title, url: url)
-        }
-    }
-
-    private var often: [Suggestion] {
-        let known = Set(favourites.map { Address.host($0.url) })
-        return browser.history.top(12)
-            .filter { !known.contains(Address.host($0.url)) }
-            .prefix(8)
-            .map { Suggestion(key: $0.key, title: "", url: $0.url) }
-    }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 18) {
-            if prefs.startBookmarks, !marks.isEmpty { bookmarksGroup }
-            if prefs.startOften, !often.isEmpty { group("Often visited", often, removable: true) }
-        }
-        .padding(.horizontal, 6)
-        .padding(.bottom, 8)
-        .onAppear(perform: load)
-        .onReceive(NotificationCenter.default.publisher(for: Favicons.came)) { _ in load() }
-    }
-
-    private var bookmarksGroup: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text("Bookmarks")
-                .font(.scaled(13, weight: .medium))
-                .foregroundStyle(Palette.muted)
-                .padding(.leading, 8)
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 4), spacing: 12) {
-                ForEach(marks) { mark in
-                    if let raw = mark.url, let url = URL(string: raw) {
-                        tile(Suggestion(key: raw, title: mark.title, url: url), bookmark: mark.id)
-                    } else {
-                        Button {
-                            Feel.tick()
-                            browser.bookmarkFolder = mark.id
-                            browser.showingBookmarks = true
-                        } label: {
-                            label(title: mark.title) {
-                                Image(systemName: "folder")
-                                    .font(.scaled(20))
-                                    .foregroundStyle(Palette.ink)
-                            }
-                        }
-                        .buttonStyle(.plain)
+        if !bookmarks.startPages.isEmpty {
+            VStack(alignment: .leading, spacing: 10) {
+                Text("Bookmarks")
+                    .font(.scaled(13, weight: .medium))
+                    .foregroundStyle(Palette.muted)
+                    .padding(.leading, 8)
+                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 4), spacing: 12) {
+                    ForEach(bookmarks.startPages) { page in
+                        if let url = page.webURL { tile(page, url: url) }
                     }
                 }
             }
+            .padding(.horizontal, 6)
+            .padding(.bottom, 8)
         }
     }
 
-    private func label<Icon: View>(title: String, still: Bool = false, @ViewBuilder icon: () -> Icon) -> some View {
-        VStack(spacing: 6) {
-            icon()
-                .frame(width: 58, height: 58)
-                .glass(RoundedRectangle(cornerRadius: 16, style: .continuous), interactive: !still, else: Palette.wash)
-            Text(title)
-                .font(.scaled(11.5))
-                .foregroundStyle(Palette.ink)
-                .lineLimit(1)
-        }
-        .frame(maxWidth: .infinity)
-        .contentShape(Rectangle())
-    }
-
-    /// A site on New tab. Held: kept or let go (a bookmark taken away, a
-    /// frequent site bookmarked or dropped). The tile stays where it is
-    /// under the finger: its glass doesn't answer the press, the menu does.
-    private func tile(_ site: Suggestion, bookmark: Bookmark.ID? = nil, removable: Bool = false) -> some View {
+    private func tile(_ page: Bookmark, url: URL) -> some View {
         Button {
             Feel.tick()
-            browser.take(site)
+            browser.take(Suggestion(key: url.absoluteString, title: page.title, url: url))
         } label: {
-            label(title: site.title.isEmpty ? Address.host(site.url) : site.title, still: true) {
-                Mark(icon: icons[Favicons.key(site.url) ?? ""], letter: String(Address.host(site.url).prefix(1)).uppercased(), size: 30)
+            VStack(spacing: 6) {
+                SiteIcon(url: url, size: 30)
+                    .frame(width: 58, height: 58)
+                    .glass(RoundedRectangle(cornerRadius: 16, style: .continuous), interactive: false, else: Palette.wash)
+                Text(page.title.isEmpty ? Address.host(url) : page.title)
+                    .font(.scaled(11.5))
+                    .foregroundStyle(Palette.ink)
+                    .lineLimit(1)
             }
+            .frame(maxWidth: .infinity)
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        // The keyboard this menu takes away keeps its place (Keyboard.fieldUp):
-        // the tiles stay under the finger.
         .contextMenu {
-            if let bookmark {
-                Button(role: .destructive) {
-                    withAnimation(Motion.quick) { bookmarks.remove(bookmark) }
-                } label: {
-                    Label("Remove from Bookmarks", systemImage: "minus.circle")
-                }
-            }
-            if removable {
-                if !bookmarks.contains(site.url) {
-                    Button {
-                        Feel.tick()
-                        withAnimation(Motion.quick) { bookmarks.add(site.url, title: "") }
-                        browser.say(String(localized: "Added to Bookmarks"))
-                    } label: {
-                        Label("Add to Bookmarks", systemImage: "book")
-                    }
-                }
-                Button(role: .destructive) {
-                    withAnimation(Motion.quick) {
-                        browser.history.remove(site: site.key)
-                        browser.objectWillChange.send()
-                    }
-                } label: {
-                    Label("Remove from Often Visited", systemImage: "minus.circle")
-                }
-            }
-        }
-    }
-
-    private func group(_ title: LocalizedStringKey, _ sites: [Suggestion], removable: Bool = false) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text(title)
-                .font(.scaled(13, weight: .medium))
-                .foregroundStyle(Palette.muted)
-                .padding(.leading, 8)
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 4), spacing: 12) {
-                ForEach(sites) { site in tile(site, removable: removable) }
-            }
-        }
-    }
-
-    private func load() {
-        for site in favourites + often {
-            guard let key = Favicons.key(site.url) else { continue }
-            if let icon = Favicons.shared.cached(site.url) {
-                icons[key] = icon
-            } else {
-                Favicons.shared.prefetch(site.url)
+            Button {
+                withAnimation(Motion.quick) { bookmarks.toggleStartPage(page) }
+            } label: {
+                Label("Remove from Start Page", systemImage: "minus.circle")
             }
         }
     }

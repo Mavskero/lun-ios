@@ -45,9 +45,14 @@ final class Browser: NSObject, ObservableObject {
             if showingTabs && !oldValue { chrome.unfold(animated: true) }
         }
     }
-    /// Which tabs the tabs screen shows: the private ones, or the others.
-    /// Follows the page in front while the screen is away.
-    @Published var privateView = false
+    /// The outer screen has a third segment. The wide toolbar keeps
+    /// its own Bookmarks button.
+    enum TabGroup { case tabs, privateTabs, bookmarks }
+    @Published var tabGroup: TabGroup = .tabs
+    var privateView: Bool {
+        get { tabGroup == .privateTabs }
+        set { tabGroup = newValue ? .privateTabs : .tabs }
+    }
     /// The pill held: the page's own menu.
     @Published var holding = false
     /// Tabs held on a page: its menu is up (TabsMenu).
@@ -57,8 +62,7 @@ final class Browser: NSObject, ObservableObject {
     @Published var settings = false
     /// The bookmarks, and the other devices' tabs.
     @Published var showingBookmarks = false
-    /// The folder the bookmarks open on (a folder tapped on New tab).
-    var bookmarkFolder: Bookmark.ID?
+    @Published var showingDownloads = false
     @Published var showingOthers = false
     /// "This site", out of the page's menu.
     @Published var siteSheet = false
@@ -107,7 +111,11 @@ final class Browser: NSObject, ObservableObject {
         }
     }
     /// The column beside the camera, where the Duo's screens have one.
-    @Published private(set) var rail = Rail()
+    @Published private(set) var rail = Rail() {
+        didSet {
+            if !rail.on, tabGroup == .bookmarks { privateView = active?.isPrivate ?? false }
+        }
+    }
 
     private var bag = Set<AnyCancellable>()
     private var saving = false

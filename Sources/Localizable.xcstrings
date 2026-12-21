@@ -506,6 +506,54 @@
         }
       }
     },
+    "Cancel All Downloads": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "取消全部下载"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Annuler tous les téléchargements"
+          }
+        }
+      }
+    },
+    "Cancel Download": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "取消下载"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Annuler le téléchargement"
+          }
+        }
+      }
+    },
+    "Choose up to 8 bookmarks. Leave all unchecked for a blank start page.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最多选 8 个书签，按选择顺序显示。全部取消勾选即可留空。"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisissez jusqu’à 8 signets. Ne cochez rien pour garder la page de démarrage vide."
+          }
+        }
+      }
+    },
     "Chosen": {
       "localizations": {
         "fr": {
@@ -518,6 +566,38 @@
           "stringUnit": {
             "state": "translated",
             "value": "已选中"
+          }
+        }
+      }
+    },
+    "Clear": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "清除"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Effacer"
+          }
+        }
+      }
+    },
+    "Clear Failed": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "清除失败记录"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Effacer les échecs"
           }
         }
       }
@@ -570,6 +650,54 @@
         }
       }
     },
+    "Couldn't complete action": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "操作失败"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible de terminer l’action"
+          }
+        }
+      }
+    },
+    "Couldn't delete some files: %@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "部分文件未能删除。%@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La suppression de certains fichiers a échoué. %@"
+          }
+        }
+      }
+    },
+    "Couldn't delete “%@”: %@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法删除“%@”。%@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suppression de « %@ » impossible. %@"
+          }
+        }
+      }
+    },
     "Couldn't download the lists. Check your connection and try again.": {
       "localizations": {
         "fr": {
@@ -582,6 +710,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "无法下载过滤列表。请检查网络连接后重试。"
+          }
+        }
+      }
+    },
+    "Couldn't load downloads": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法读取下载列表"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible de charger les téléchargements"
           }
         }
       }
@@ -666,6 +810,102 @@
         }
       }
     },
+    "Delete": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "删除"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supprimer"
+          }
+        }
+      }
+    },
+    "Delete %lld downloaded files?": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "删除全部 %lld 个已下载文件？"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supprimer les %lld fichiers téléchargés ?"
+          }
+        }
+      }
+    },
+    "Delete 1 downloaded file?": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "删除这 1 个已下载文件？"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supprimer le fichier téléchargé ?"
+          }
+        }
+      }
+    },
+    "Delete All": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全部删除"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tout supprimer"
+          }
+        }
+      }
+    },
+    "Delete All…": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "删除全部已下载文件…"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tout supprimer…"
+          }
+        }
+      }
+    },
+    "Delete “%@”?": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "删除“%@”？"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supprimer « %@ » ?"
+          }
+        }
+      }
+    },
     "Direction": {
       "localizations": {
         "fr": {
@@ -678,6 +918,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "方向"
+          }
+        }
+      }
+    },
+    "Dismiss": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "移除记录"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Masquer"
           }
         }
       }
@@ -730,6 +986,22 @@
         }
       }
     },
+    "Downloaded": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已下载"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fichiers téléchargés"
+          }
+        }
+      }
+    },
     "Downloading and preparing the lists…": {
       "localizations": {
         "fr": {
@@ -774,6 +1046,54 @@
           "stringUnit": {
             "state": "translated",
             "value": "余烬"
+          }
+        }
+      }
+    },
+    "Failed": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下载失败"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Échecs"
+          }
+        }
+      }
+    },
+    "Files you download appear here and in Files under On My iPad › Lun › Downloads.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下载的文件会显示在这里，也可以在「文件」的「我的 iPad › Lun › Downloads」中找到。"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vos fichiers apparaissent ici et dans Fichiers sous Sur mon iPad › Lun › Downloads."
+          }
+        }
+      }
+    },
+    "Files you download appear here and in Files under On My iPhone › Lun › Downloads.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "下载的文件会显示在这里，也可以在「文件」的「我的 iPhone › Lun › Downloads」中找到。"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vos fichiers apparaissent ici et dans Fichiers sous Sur mon iPhone › Lun › Downloads."
           }
         }
       }
@@ -902,6 +1222,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "即使开启同步，历史记录、网站图标和网站数据也只保存在此 iPad 上。"
+          }
+        }
+      }
+    },
+    "In Progress": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在下载"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En cours"
           }
         }
       }
@@ -1094,6 +1430,38 @@
           "stringUnit": {
             "state": "translated",
             "value": "下一个标签页"
+          }
+        }
+      }
+    },
+    "No bookmarks yet": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "暂无书签"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun signet"
+          }
+        }
+      }
+    },
+    "No Downloads": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "暂无下载"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun téléchargement"
           }
         }
       }
@@ -2346,6 +2714,22 @@
         }
       }
     },
+    "OK": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "好"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OK"
+          }
+        }
+      }
+    },
     "On %@": {
       "localizations": {
         "fr": {
@@ -2506,6 +2890,22 @@
         }
       }
     },
+    "Opens a preview of this file.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开此文件的预览。"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvre un aperçu de ce fichier."
+          }
+        }
+      }
+    },
     "Orange": {
       "localizations": {
         "fr": {
@@ -2646,6 +3046,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "同步 Mac 上的固定标签页"
+          }
+        }
+      }
+    },
+    "Preview": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "预览"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aperçu"
           }
         }
       }
@@ -2842,6 +3258,22 @@
         }
       }
     },
+    "Remove from Start Page": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "从起始页移除"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retirer de la page de démarrage"
+          }
+        }
+      }
+    },
     "Remove the Last Colour": {
       "localizations": {
         "fr": {
@@ -2998,6 +3430,54 @@
           "stringUnit": {
             "state": "translated",
             "value": "Lun 是开源软件"
+          }
+        }
+      }
+    },
+    "Saved in Files under On My iPad › Lun › Downloads.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "存储位置为「文件 › 我的 iPad › Lun › Downloads」。"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dans Fichiers sous Sur mon iPad › Lun › Downloads."
+          }
+        }
+      }
+    },
+    "Saved in Files under On My iPhone › Lun › Downloads.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "存储位置为「文件 › 我的 iPhone › Lun › Downloads」。"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dans Fichiers sous Sur mon iPhone › Lun › Downloads."
+          }
+        }
+      }
+    },
+    "Search Bookmarks": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "搜索书签"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rechercher des signets"
           }
         }
       }
@@ -3334,6 +3814,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "开始浏览"
+          }
+        }
+      }
+    },
+    "Start Page Bookmarks": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "起始页书签"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Signets de la page de démarrage"
           }
         }
       }
@@ -3766,6 +4262,86 @@
           "stringUnit": {
             "state": "translated",
             "value": "在第三方广告网络和跟踪器载入前将其拦截。如果某个网站无法正常使用，请按住地址栏，仅允许该网站显示广告。"
+          }
+        }
+      }
+    },
+    "This file is no longer in Downloads.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "该文件已被移动或删除。"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce fichier ne se trouve plus dans Téléchargements."
+          }
+        }
+      }
+    },
+    "This removes every downloaded file from this iPad. Downloads in progress keep going.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这台 iPad 上 Lun 下载文件夹中的已下载文件会全部删除。正在进行的下载会继续。"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les fichiers téléchargés par Lun sur cet iPad seront supprimés. Les téléchargements en cours continueront."
+          }
+        }
+      }
+    },
+    "This removes every downloaded file from this iPhone. Downloads in progress keep going.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这台 iPhone 上 Lun 下载文件夹中的已下载文件会全部删除。正在进行的下载会继续。"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les fichiers téléchargés par Lun sur cet iPhone seront supprimés. Les téléchargements en cours continueront."
+          }
+        }
+      }
+    },
+    "This removes the file from Lun's Downloads folder on this iPad.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此文件会从这台 iPad 的 Lun 下载文件夹中删除。"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce fichier sera supprimé du dossier Downloads de Lun sur cet iPad."
+          }
+        }
+      }
+    },
+    "This removes the file from Lun's Downloads folder on this iPhone.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此文件会从这台 iPhone 的 Lun 下载文件夹中删除。"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce fichier sera supprimé du dossier Downloads de Lun sur cet iPhone."
           }
         }
       }

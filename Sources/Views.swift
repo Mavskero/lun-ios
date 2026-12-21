@@ -328,7 +328,7 @@ final class Keyboard: ObservableObject {
 }
 
 
-private extension UIView {
+extension UIView {
     /// This view or one inside it is a text input that is first responder.
     func firstResponderTextInput() -> Bool {
         if isFirstResponder, self is UITextInput { return true }

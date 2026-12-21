@@ -112,6 +112,28 @@ struct Sheet: View {
     private var tabsLayer: some View {
         let out = 1 - shown
         return ZStack(alignment: .bottom) {
+            if browser.tabGroup == .bookmarks {
+                BookmarksView(browser: browser, embedded: true)
+                    .padding(rail.edge, rail.width)
+                    .padding(.bottom, 10 + Metrics.pill + 8)
+                    .opacity(Double(shown))
+                    .transition(.opacity)
+            } else {
+                tabPages(out: out)
+                    .transition(.opacity)
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(Aura().opacity(Double(min(1, shown * 1.8))).ignoresSafeArea())
+        .onChange(of: away) { _, away in
+            if away, browser.tabGroup == .bookmarks {
+                browser.privateView = browser.active?.isPrivate ?? false
+            }
+        }
+    }
+
+    private func tabPages(out: CGFloat) -> some View {
+        ZStack(alignment: .bottom) {
             Group {
                 if !prefs.tabCards { list } else if prefs.tabDeck { deck } else { cards }
             }
@@ -137,17 +159,10 @@ struct Sheet: View {
                 .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { footFrame = $0 }
                 .offset(y: out * (footRoom + browser.safe.bottom + 12))
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        // A screen of its own, not a sheet: the ground comes up quickly, so
-        // the page shrinking into its card does so on it. Lun's own room, so
-        // the aura rather than a page's white.
-        .background(Aura().opacity(Double(min(1, shown * 1.8))).ignoresSafeArea())
     }
 
     @ViewBuilder private var chromeLayer: some View {
         if rail.on {
-            // In the rail, over Bookmarks, by the hand: they come in from
-            // the column's edge.
             column
                 .padding(rail.edge, rail.inset)
                 .padding(.bottom, 8 + Metrics.pill + 10)
@@ -704,7 +719,7 @@ struct Sheet: View {
             browser.askingCloseAll = true
         } label: { headerButton("xmark") }
         .buttonStyle(.plain)
-        .disabled(loose.isEmpty)
+        .disabled(browser.tabGroup == .bookmarks || loose.isEmpty)
         .accessibilityLabel("Close All")
     }
 
@@ -756,6 +771,7 @@ struct Sheet: View {
                 }
             }
             Divider()
+            Button { browser.showingDownloads = true } label: { Label("Downloads", systemImage: "arrow.down.circle") }
             Button { browser.settings = true } label: { Label("Settings", systemImage: "gearshape") }
         } label: {
             headerButton("ellipsis")
@@ -763,13 +779,13 @@ struct Sheet: View {
         .accessibilityLabel("More")
     }
 
-    /// The tabs, or the private ones: two sides of one glass switch,
-    /// across along the top, or up and down in a rail.
+    /// All segments share the same selection and moving highlight.
     private var sides: some View {
         let layout = rail.on ? AnyLayout(VStackLayout(spacing: 2)) : AnyLayout(HStackLayout(spacing: 2))
         return layout {
-            side("square.on.square", "Tabs", on: !browser.privateView) { browser.privateView = false }
-            side("eyeglasses", "Private", on: browser.privateView) { browser.privateView = true }
+            side("square.on.square", "Tabs", .tabs)
+            side("eyeglasses", "Private", .privateTabs)
+            if rail.on { side("book", "Bookmarks", .bookmarks) }
         }
         .padding(3)
         .glass(Capsule(), interactive: true, else: Palette.wash)
@@ -784,11 +800,12 @@ struct Sheet: View {
         }
     }
 
-    private func side(_ symbol: String, _ name: LocalizedStringKey, on: Bool, pick: @escaping () -> Void) -> some View {
-        Button {
+    private func side(_ symbol: String, _ name: LocalizedStringKey, _ group: Browser.TabGroup) -> some View {
+        let on = browser.tabGroup == group
+        return Button {
             guard !on else { return }
             Feel.tick()
-            withAnimation(Motion.settle) { pick() }
+            withAnimation(Motion.settle) { browser.tabGroup = group }
         } label: {
             Image(systemName: symbol)
                 .font(.scaled(15, weight: .semibold))

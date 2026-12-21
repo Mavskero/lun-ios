@@ -1,7 +1,7 @@
 import UIKit
 import WebKit
 
-/// The distance is relative to the playhead at touch-down. One screen
+/// The distance is relative to the playhead at touch-down. One player width
 /// spans the full duration, independent of playback speed and video length.
 struct VideoTimeline: Equatable {
     let duration: Double
@@ -45,11 +45,18 @@ final class VideoSeek: NSObject, WKScriptMessageHandler {
         let frame: WKFrameInfo
         let token: String
         let timeline: VideoTimeline
+        /// Inline players can be smaller than the window. The centre
+        /// is relative to the touch, even inside a cross-origin frame.
+        var inline: CGRect?
     }
     private(set) var session: Session?
+    private(set) var inlineSession: Session?
+
+    func beginTouch() { inlineSession = nil }
 
     func forget(_ web: WKWebView) {
         if session?.web === web { session = nil }
+        if inlineSession?.web === web { inlineSession = nil }
     }
 
     func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
@@ -60,11 +67,20 @@ final class VideoSeek: NSObject, WKScriptMessageHandler {
             if session?.token == token { forget(web) }
             return
         }
-        session = Session(web: web, frame: message.frameInfo, token: token, timeline: timeline)
+        var next = Session(web: web, frame: message.frameInfo, token: token, timeline: timeline)
+        if let rect = data["inline"] as? [Double] {
+            guard rect.count == 4, rect.allSatisfy(\.isFinite), rect[2] > 0, rect[3] > 0 else { return }
+            next.inline = CGRect(x: rect[0], y: rect[1], width: rect[2], height: rect[3])
+            inlineSession = next
+        } else {
+            inlineSession = nil
+            session = next
+        }
     }
 
     func seek(_ target: Double, in start: Session) {
-        guard let web = start.web, session?.web === web, session?.token == start.token else { return }
+        let current = start.inline == nil ? session : inlineSession
+        guard let web = start.web, current?.web === web, current?.token == start.token else { return }
         web.callAsyncJavaScript("return window.lunSeek?.(token, time)",
                                 arguments: ["token": start.token, "time": target],
                                 in: start.frame, in: Self.world, completionHandler: nil)
@@ -74,7 +90,7 @@ final class VideoSeek: NSObject, WKScriptMessageHandler {
     (() => {
       if (window.lunSeek) return;
       const bridge = webkit.messageHandlers.lunVideo;
-      let video = null, token, native = null;
+      let video = null, token, native = null, inline = null;
       const events = ['loadedmetadata', 'durationchange', 'timeupdate', 'seeking', 'seeked', 'progress', 'emptied'];
       const fullscreen = () => document.fullscreenElement || document.webkitFullscreenElement;
       function selected() {
@@ -85,15 +101,16 @@ final class VideoSeek: NSObject, WKScriptMessageHandler {
         const candidates = [...root.querySelectorAll('video')].filter(v => v.clientWidth && v.clientHeight);
         return candidates.find(v => !v.paused) || candidates[0] || null;
       }
-      function available() {
-        return video && video.isConnected && Number.isFinite(video.duration) && video.duration > 0 &&
-          Number.isFinite(video.currentTime) && video.seekable.length > 0;
+      function available(v = video) {
+        return v && v.isConnected && Number.isFinite(v.duration) && v.duration > 0 &&
+          Number.isFinite(v.currentTime) && v.seekable.length > 0;
       }
       function report() {
         if (!video) return;
         bridge.postMessage(available() ? { token, duration: video.duration, time: video.currentTime } : { token });
       }
       function follow(next) {
+        if (next) inline = null;
         if (video === next) return;
         if (video) {
           events.forEach(e => video.removeEventListener(e, report));
@@ -118,10 +135,42 @@ final class VideoSeek: NSObject, WKScriptMessageHandler {
                            'fullscreenchange', 'webkitfullscreenchange', 'play']) {
         document.addEventListener(event, changed, true);
       }
-      window.addEventListener('pagehide', () => { native = null; follow(null); });
+      // Hit-test once at touch-down in the player's own frame. This follows
+      // scrolling, zoom, overlays and embeds without polling every video.
+      // The window recognizer decides direction and owns the preview.
+      window.lunInlineVideo = (target, x, y) => {
+        inline = null;
+        if (fullscreen() || native || target.closest?.('button,a,input,select,textarea,[role=button],[role=slider]')) return;
+        const v = target instanceof HTMLVideoElement ? target :
+          document.elementsFromPoint(x, y).find(el => el instanceof HTMLVideoElement);
+        if (!available(v) || v.webkitPresentationMode === 'picture-in-picture') return;
+        const r = v.getBoundingClientRect(), scale = window.visualViewport?.scale || 1;
+        const controls = v.controls ? Math.min(r.height * 0.23, 44 / scale) : 0;
+        if (x < r.left || x > r.right || y < r.top + controls || y > r.bottom - controls ||
+            r.width * scale < 64 || r.height * scale < 48) return;
+        const key = Date.now() + '-' + Math.random();
+        inline = { video: v, key, src: v.currentSrc };
+        bridge.postMessage({ token: key, duration: v.duration, time: v.currentTime,
+          inline: [(r.left - x) * scale, (r.top - y) * scale, r.width * scale, r.height * scale] });
+      };
+      window.addEventListener('touchstart', e => {
+        inline = null;
+        if (!e.isTrusted || e.touches.length !== 1 || !document.querySelector('video')) return;
+        const t = e.touches[0];
+        window.lunInlineVideo(e.target, t.clientX, t.clientY);
+      }, { capture: true, passive: true });
+      window.addEventListener('pagehide', () => { inline = native = null; follow(null); });
       window.lunSeek = (key, time) => {
-        if (key !== token || !available() || selected() !== video || !Number.isFinite(time)) return false;
-        video.currentTime = Math.max(0, Math.min(time, video.duration));
+        if (!Number.isFinite(time)) return false;
+        let v = video;
+        if (inline?.key === key) {
+          v = inline.video;
+          const src = inline.src;
+          inline = null;
+          if (fullscreen() || native || !available(v) || src !== v.currentSrc ||
+              v.webkitPresentationMode === 'picture-in-picture') return false;
+        } else if (key !== token || !available() || selected() !== video) return false;
+        v.currentTime = Math.max(0, Math.min(time, v.duration));
         return true;
       };
     })();
@@ -132,6 +181,7 @@ final class VideoSeekPan: UIPanGestureRecognizer, UIGestureRecognizerDelegate {
     private var drag: VideoSeek.Session?
     private var preview: UILabel?
     private var start: CGPoint = .zero
+    private weak var inlineWeb: WKWebView?
 
     init() {
         super.init(target: nil, action: nil)
@@ -142,14 +192,22 @@ final class VideoSeekPan: UIPanGestureRecognizer, UIGestureRecognizerDelegate {
     }
 
     func gestureRecognizer(_ gesture: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool {
-        guard let window = view as? UIWindow, let web = VideoSeek.shared.session?.web,
-              let main = EdgeBackMedia.mainWindow, window.windowScene === main.windowScene,
-              web.window == nil || web.window?.windowScene === window.windowScene else { return false }
-        if window === main, let active = Shortcuts.browser?.active, active.web !== web { return false }
+        guard let window = view as? UIWindow, let main = EdgeBackMedia.mainWindow,
+              window.windowScene === main.windowScene else { return false }
         start = touch.location(in: window)
-        // Leave the system transport controls, scrubber and Back strips alone.
-        guard start.y > max(50, window.safeAreaInsets.top),
-              start.y < window.bounds.height - max(75, window.safeAreaInsets.bottom) else { return false }
+        inlineWeb = nil
+        if let web = VideoSeek.shared.session?.web {
+            guard web.window == nil || web.window?.windowScene === window.windowScene else { return false }
+            if window === main, let active = Shortcuts.browser?.active, active.web !== web { return false }
+            // Leave the system transport controls and scrubber alone.
+            guard start.y > max(50, window.safeAreaInsets.top),
+                  start.y < window.bounds.height - max(75, window.safeAreaInsets.bottom) else { return false }
+        } else {
+            guard window === main, let web = Shortcuts.browser?.active?.web,
+                  touch.view?.isDescendant(of: web) == true else { return false }
+            VideoSeek.shared.beginTouch()
+            inlineWeb = web
+        }
         if EdgeBackPreferences.enabled {
             let screen = EdgeBackScreen.of(window)
             if EdgeBackPolicy.direction(x: start.x, width: window.bounds.width,
@@ -167,19 +225,23 @@ final class VideoSeekPan: UIPanGestureRecognizer, UIGestureRecognizerDelegate {
 
     func gestureRecognizerShouldBegin(_ gesture: UIGestureRecognizer) -> Bool {
         let delta = translation(in: view)
-        guard abs(delta.x) > abs(delta.y) * 1.6, let session = VideoSeek.shared.session else { return false }
+        guard abs(delta.x) > abs(delta.y) * 1.6 else { return false }
+        let seek = VideoSeek.shared
+        guard let session = inlineWeb == nil ? seek.session : seek.inlineSession,
+              inlineWeb == nil || session.web === inlineWeb else { return false }
         drag = session
         return true
     }
 
     func gestureRecognizer(_ gesture: UIGestureRecognizer,
                            shouldBeRequiredToFailBy other: UIGestureRecognizer) -> Bool {
-        other is UIPanGestureRecognizer && other.view !== view
+        other is SidebarSwipe || (other is UIPanGestureRecognizer && other.view !== view)
     }
 
     @objc private func moved() {
         guard let drag, let window = view else { return }
-        let target = drag.timeline.target(dx: location(in: window).x - start.x, width: window.bounds.width)
+        let player = drag.inline?.offsetBy(dx: start.x, dy: start.y) ?? window.bounds
+        let target = drag.timeline.target(dx: location(in: window).x - start.x, width: player.width)
         if state == .began || state == .changed {
             let label = preview ?? UILabel()
             if preview == nil {
@@ -195,8 +257,11 @@ final class VideoSeekPan: UIPanGestureRecognizer, UIGestureRecognizerDelegate {
                 preview = label
             }
             label.text = drag.timeline.label(at: target)
-            label.bounds.size = CGSize(width: min(window.bounds.width - 24, label.intrinsicContentSize.width + 36), height: 52)
-            label.center = CGPoint(x: window.bounds.midX, y: window.bounds.midY)
+            label.bounds.size = CGSize(width: min(window.bounds.width - 24, max(180, player.width - 12),
+                                                  label.intrinsicContentSize.width + 36), height: 52)
+            let edge = label.bounds.midX + 8
+            label.center = CGPoint(x: min(window.bounds.width - edge, max(edge, player.midX)),
+                                   y: min(window.bounds.height - 34, max(34, player.midY)))
         } else {
             if state == .ended { VideoSeek.shared.seek(target, in: drag) }
             clear()
@@ -212,5 +277,6 @@ final class VideoSeekPan: UIPanGestureRecognizer, UIGestureRecognizerDelegate {
         preview?.removeFromSuperview()
         preview = nil
         drag = nil
+        inlineWeb = nil
     }
 }

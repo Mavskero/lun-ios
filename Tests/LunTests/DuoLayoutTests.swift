@@ -1,9 +1,63 @@
 import SwiftUI
+import WebKit
 import XCTest
 @testable import Lun
 
 @MainActor
 final class DuoLayoutTests: XCTestCase {
+    func testOnlyADockedKeyboardReducesTheWebViewport() {
+        let page = CGRect(x: 0, y: 0, width: 383, height: 678)
+        func height(_ frame: CGRect) -> CGFloat { StageView.visibleHeight(in: page, keyboard: frame) }
+        XCTAssertEqual(height(.null), 678)
+        XCTAssertEqual(height(CGRect(x: 0, y: 678, width: 466, height: 305)), 678)
+        XCTAssertEqual(height(CGRect(x: 0, y: 305, width: 466, height: 373)), 305)
+        XCTAssertEqual(height(CGRect(x: 0, y: 260, width: 466, height: 418)), 260)
+        XCTAssertEqual(height(CGRect(x: 100, y: 200, width: 200, height: 180)), 678)
+        XCTAssertEqual(height(CGRect(x: 130, y: 500, width: 200, height: 178)), 678)
+        let inside = CGRect(x: 0, y: 0, width: 670, height: 555)
+        XCTAssertEqual(StageView.visibleHeight(in: inside, keyboard: CGRect(x: -260, y: 251, width: 951, height: 304)), 251)
+    }
+
+    func testUnfoldAfterTypingDoesNotExtendPagePastWindow() {
+        let stage = CGRect(x: 0, y: 0, width: 951, height: 748)
+        let window = CGRect(x: 0, y: -92, width: 951, height: 669)
+        let viewport = StageView.viewport(in: stage, window: window)
+        XCTAssertEqual(viewport.height, 577)
+        let keyboard = CGRect(x: 0, y: 245, width: 951, height: 332)
+        XCTAssertEqual(StageView.visibleHeight(in: viewport, keyboard: keyboard), 245)
+        let shorter = CGRect(x: 0, y: 0, width: 951, height: 555)
+        XCTAssertEqual(StageView.viewport(in: shorter, window: window), shorter)
+    }
+
+    func testAddressBarInsetsCanChangeWhileTypingThenReturnOnDismiss() {
+        let tab = Tab()
+        defer { tab.close() }
+        tab.web.frame = CGRect(x: 0, y: 0, width: 383, height: 678)
+        tab.cover(top: 30, bottom: 104, least: 70, most: 104)
+        tab.aboveKeyboard = true
+        tab.cover(top: 30, bottom: 85, least: 70, most: 104)
+        XCTAssertEqual(tab.web.scrollView.contentInset.bottom, 0)
+        XCTAssertEqual(tab.web.maximumViewportInset.bottom, 0)
+        tab.aboveKeyboard = false
+        XCTAssertEqual(tab.web.minimumViewportInset.bottom, 70)
+        XCTAssertEqual(tab.web.maximumViewportInset.bottom, 104)
+        if #available(iOS 26.0, *) {
+            XCTAssertEqual(tab.web.obscuredContentInsets.top, 30)
+            XCTAssertEqual(tab.web.obscuredContentInsets.bottom, 85)
+            XCTAssertEqual(tab.web.scrollView.contentInset.bottom, 70)
+        }
+    }
+
+    func testNavigationGroupIsCentredAt618AndClearsTheBottomButtons() {
+        let halfHeight = Metrics.pill + 5
+        for height: CGFloat in [678, 720, 812] {
+            XCTAssertEqual(RailNavigation.top(height: height, bottom: 34) + halfHeight,
+                           height * 0.618, accuracy: 0.01)
+        }
+        let lowerEdge = RailNavigation.top(height: 420, bottom: 34) + 2 * halfHeight
+        XCTAssertLessThan(lowerEdge, 420 - 34 - 2 * Metrics.pill - 22)
+    }
+
     func testFoldedPillAlwaysClearsTheRail() {
         for left in [false, true] {
             let rail = Rail(width: 83, leading: left)

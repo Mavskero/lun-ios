@@ -24,6 +24,14 @@ struct Settings: View {
                 DefaultBrowserSection()
 
                 Section {
+                    NavigationLink {
+                        DownloadManagerView(embedded: true)
+                    } label: {
+                        Label("Downloads", systemImage: "arrow.down.circle")
+                    }
+                }
+
+                Section {
                     Picker("Search with", selection: $prefs.engine) {
                         ForEach(Engine.allCases) { engine in
                             Text(engine.title).tag(engine)
@@ -66,12 +74,11 @@ struct Settings: View {
                 }
 
                 Section {
-                    Toggle("Bookmarks", isOn: $prefs.startBookmarks).tint(.green)
-                    Toggle("Often visited", isOn: $prefs.startOften).tint(.green)
+                    StartBookmarksLink()
                 } header: {
                     Text("On New tab")
                 } footer: {
-                    Text("The sites shown above the field on a new tab. Off, a new tab is the field alone.")
+                    Text("Choose up to 8 bookmarks. Leave all unchecked for a blank start page.")
                 }
 
                 Section {

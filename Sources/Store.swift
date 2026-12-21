@@ -5,7 +5,11 @@ import Foundation
 // anything here.
 enum Store {
     static let folder: URL = {
-        FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+        // Bookmarks and the session can be written before the first
+        // favicon or snapshot creates its own subdirectory.
+        let folder = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        return folder
     }()
 
     static func file(_ name: String) -> URL {

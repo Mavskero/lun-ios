@@ -454,6 +454,8 @@ struct TabsMenu: View {
             line
             row("eyeglasses", "New private tab") { browser.newTab(private: true) }
             line
+            row("arrow.down.circle", "Downloads") { browser.showingDownloads = true }
+            line
             row("xmark", "Close Tab") { browser.close(tab) }
         }
         // A row's highlight stays inside the box: inset, and rounded with
@@ -835,50 +837,41 @@ struct Handover: ViewModifier, Animatable {
     }
 }
 
-/// Back, standing up a Duo's rail under the clock, where a thumb reaches
-/// it; Bookmarks over the tabs, its icon turning as the bar's do.
+/// The two arrows move as a single control. Measure from the physical
+/// top and leave room for Downloads and Tabs on short screens.
 struct RailNavigation: View {
     @ObservedObject var tab: Tab
-    let morph: CGFloat
-    let over: Bool
-    let bookmarks: () -> Void
+    private static let gap: CGFloat = 10
+
+    static func top(height: CGFloat, bottom: CGFloat) -> CGFloat {
+        let group = 2 * Metrics.pill + gap
+        let last = height - bottom - (2 * Metrics.pill + 22) - gap - group
+        return max(0, min(height * 0.618 - group / 2, last))
+    }
 
     var body: some View {
-        VStack(spacing: 10) {
-            Button {
-                if over { bookmarks() } else { Feel.tick(); tab.back() }
-            } label: {
-                ZStack {
-                    Image(systemName: "chevron.left")
-                        .modifier(Handover(t: morph, leaving: true, shrink: 0.3))
-                    Image(systemName: "book")
-                        .modifier(Handover(t: morph, leaving: false, shrink: 0.3))
-                }
-                .opacity(tab.canGoBack ? 1 : 0.35 + 0.65 * Double(morph))
-                .frame(width: Metrics.pill, height: Metrics.pill)
-                .contentShape(Circle())
-            }
-            .disabled(!over && !tab.canGoBack)
-            .glass(Circle(), interactive: true, else: Palette.wash)
-            .accessibilityLabel(over ? "Bookmarks" : "Back")
-
-            Button {
-                Feel.tick()
-                tab.forward()
-            } label: {
-                Image(systemName: "chevron.right")
-                    .opacity(tab.canGoForward ? 1 : 0.35)
-                    .frame(width: Metrics.pill, height: Metrics.pill)
-                    .contentShape(Circle())
-            }
-            .disabled(over || !tab.canGoForward)
-            .glass(Circle(), interactive: true, else: Palette.wash)
-            .accessibilityLabel("Forward")
-            .accessibilityHidden(over)
-            .modifier(Handover(t: morph, leaving: true, shrink: 0.3))
+        VStack(spacing: Self.gap) {
+            arrow("chevron.left", "Back", enabled: tab.canGoBack) { tab.back() }
+            arrow("chevron.right", "Forward", enabled: tab.canGoForward) { tab.forward() }
         }
         .buttonStyle(.plain)
         .font(.scaled(17, weight: .medium))
         .foregroundStyle(.primary)
+    }
+
+    private func arrow(_ symbol: String, _ title: LocalizedStringKey, enabled: Bool,
+                       action: @escaping () -> Void) -> some View {
+        Button {
+            Feel.tick()
+            action()
+        } label: {
+            Image(systemName: symbol)
+                .opacity(enabled ? 1 : 0.35)
+                .frame(width: Metrics.pill, height: Metrics.pill)
+                .contentShape(Circle())
+        }
+        .disabled(!enabled)
+        .glass(Circle(), interactive: true, else: Palette.wash)
+        .accessibilityLabel(title)
     }
 }

@@ -17,6 +17,7 @@ struct Page: View {
     /// Which safe area edges the page runs under: not the sides beside a
     /// Duo's rail, which keeps its own band.
     var edges: Edge.Set = .all
+    var keyboardAccessory: CGFloat = 0
     @Environment(\.colorScheme) private var scheme
 
     /// What sits behind the clock: the page's theme-color, else its own
@@ -33,7 +34,7 @@ struct Page: View {
 
     var body: some View {
         ZStack(alignment: .top) {
-            WebStage(page: tab.isBlank ? nil : tab.web)
+            WebStage(tab: tab.isBlank ? nil : tab, keyboardAccessory: keyboardAccessory)
                 // A new tab is Lun's, not a page's: the aura under the field.
                 .background { if tab.isBlank { Aura() } else { Palette.ground } }
                 .ignoresSafeArea(edges: edges)
@@ -148,40 +149,192 @@ struct Band: View {
 }
 
 struct WebStage: UIViewRepresentable {
-    let page: UIView?
+    let tab: Tab?
+    let keyboardAccessory: CGFloat
 
     func makeUIView(context: Context) -> StageView { StageView() }
 
     func updateUIView(_ view: StageView, context: Context) {
-        view.show(page)
+        view.accessory = keyboardAccessory
+        view.show(tab)
     }
+
+    static func dismantleUIView(_ view: StageView, coordinator: ()) { view.show(nil) }
 }
 
 final class StageView: UIView {
-    private weak var current: UIView?
+    private weak var current: Tab?
+    private var keyboard = CGRect.null
+    private var lastTouch: (y: CGFloat, time: TimeInterval)?
+    private var footerHeight: CGFloat?
+    private weak var movingPage: UIView?
+    var accessory: CGFloat = 0 {
+        didSet { if oldValue != accessory { setNeedsLayout() } }
+    }
+
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        for event in [UIResponder.keyboardWillShowNotification, UIResponder.keyboardWillChangeFrameNotification,
+                      UIResponder.keyboardWillHideNotification, UIResponder.keyboardDidHideNotification,
+                      UIResponder.keyboardDidChangeFrameNotification, UIResponder.keyboardDidShowNotification] {
+            NotificationCenter.default.addObserver(self, selector: #selector(keyboardChanged), name: event, object: nil)
+        }
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) { fatalError() }
+
+    override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
+        // SwiftUI can forward the initial hit test without a UIEvent.
+        if bounds.contains(point) { lastTouch = (point.y, CACurrentMediaTime()) }
+        return super.hitTest(point, with: event)
+    }
+
+    /// Work in the live page's coordinates. A detached keyboard, the
+    /// address field and other sheets must not shrink the page behind them.
+    static func visibleHeight(in bounds: CGRect, keyboard: CGRect) -> CGFloat {
+        let covered = bounds.intersection(keyboard)
+        guard !covered.isNull, covered.maxY >= bounds.maxY - 1,
+              covered.width >= bounds.width * 0.95, covered.minY > bounds.minY else { return bounds.height }
+        return covered.minY - bounds.minY
+    }
+
+    @objc private func keyboardChanged(_ note: Notification) {
+        guard let tab = current, let window else { return }
+        let info = note.userInfo
+        let end = (info?[UIResponder.keyboardFrameEndUserInfoKey] as? NSValue)?.cgRectValue ?? .null
+        let hiding = note.name == UIResponder.keyboardWillHideNotification || note.name == UIResponder.keyboardDidHideNotification
+        let visible = !hiding && end.intersects(window.screen.bounds) && tab.web.firstResponderTextInput()
+        let frame = visible ? end : .null
+        guard keyboard != frame else { return }
+        keyboard = frame
+        let duration = info?[UIResponder.keyboardAnimationDurationUserInfoKey] as? Double ?? 0
+        let curve = info?[UIResponder.keyboardAnimationCurveUserInfoKey] as? UInt ?? 0
+        let options: UIView.AnimationOptions = [.beginFromCurrentState, .allowUserInteraction, .init(rawValue: curve << 16)]
+        let full = viewport
+        let next = pageFrame(in: full)
+        let raised = next.height < full.height
+        let before = tab.web.frame.height - (tab.aboveKeyboard ? 0 : tab.toolbarHeight)
+        let after = next.height - (raised ? 0 : tab.toolbarHeight)
+        if !tab.aboveKeyboard, raised {
+            footerHeight = lastTouch.flatMap { touch in
+                let distance = before - touch.y
+                guard CACurrentMediaTime() - touch.time < 2, touch.y > after,
+                      (0...90).contains(distance) else { return nil }
+                return min(132, max(88, distance * 2 + 12))
+            }
+            lastTouch = nil
+        }
+        // A bottom input can move twice as WebKit first scrolls to the
+        // caret and then lays out a fixed footer. Carry the visible page
+        // along the keyboard curve while the real view settles underneath.
+        // This short-lived image never becomes a tab card or goes to disk.
+        movingPage?.removeFromSuperview()
+        var transition: (cover: UIView, page: UIView)?
+        if let footerHeight, raised != tab.aboveKeyboard, duration > 0, !UIAccessibility.isReduceMotionEnabled,
+           before > 0, after > 0, tab.web.isOpaque, !tab.waking, let image = tab.now(keepForCard: false) {
+            UIView.performWithoutAnimation {
+                transition = self.transitionPage(image, height: before, footer: footerHeight, background: tab.unpainted)
+            }
+        }
+        if !raised { footerHeight = nil }
+        UIView.animate(withDuration: duration, delay: 0, options: options) {
+            self.layoutPage()
+            transition?.page.frame.size.height = after
+        } completion: { _ in
+            guard let cover = transition?.cover else { return }
+            UIView.animate(withDuration: 0.1, animations: { cover.alpha = 0 }) { _ in cover.removeFromSuperview() }
+        }
+    }
+
+    /// Keep the document anchored while the area around the bottom field
+    /// follows the keyboard. The real web view continues to accept input.
+    private func transitionPage(_ image: UIImage, height: CGFloat, footer: CGFloat, background: UIColor) -> (UIView, UIView)? {
+        let fieldHeight = min(footer, height)
+        let area = CGRect(x: 0, y: height - fieldHeight, width: bounds.width, height: fieldHeight)
+        let pixels = area.applying(CGAffineTransform(scaleX: image.scale, y: image.scale))
+        guard let crop = image.cgImage?.cropping(to: pixels) else { return nil }
+        let cover = UIView(frame: bounds)
+        cover.isUserInteractionEnabled = false
+        cover.clipsToBounds = true
+        cover.backgroundColor = background
+        let page = UIView(frame: CGRect(x: 0, y: 0, width: bounds.width, height: height))
+        page.clipsToBounds = true
+        let body = UIImageView(image: image)
+        body.contentMode = .top
+        body.clipsToBounds = true
+        body.frame.size.height = height - fieldHeight
+        page.addSubview(body)
+        let field = UIImageView(image: UIImage(cgImage: crop, scale: image.scale, orientation: .up))
+        field.frame = area
+        field.autoresizingMask = .flexibleTopMargin
+        page.addSubview(field)
+        cover.addSubview(page)
+        addSubview(cover)
+        movingPage = cover
+        return (cover, page)
+    }
+
+    // A fold after dismissing the keyboard can leave the hosting view
+    // taller than its window. Fixed footers must stay inside the window.
+    static func viewport(in bounds: CGRect, window: CGRect) -> CGRect {
+        guard window.maxY > bounds.minY else { return bounds }
+        var rect = bounds
+        rect.size.height = min(bounds.maxY, window.maxY) - bounds.minY
+        return rect
+    }
+
+    private var viewport: CGRect {
+        guard let window else { return bounds }
+        return Self.viewport(in: bounds, window: convert(window.bounds, from: window))
+    }
+
+    private func pageFrame(in bounds: CGRect) -> CGRect {
+        var frame = bounds
+        if let window, !keyboard.isNull {
+            let local = convert(keyboard, from: window.screen.coordinateSpace)
+            frame.size.height = Self.visibleHeight(in: bounds, keyboard: local)
+        }
+        if frame.height < bounds.height {
+            frame.size.height -= min(accessory, max(0, frame.height - 96))
+        }
+        return frame
+    }
+
+    private func layoutPage() {
+        guard let tab = current, tab.web.superview === self else { return }
+        let full = viewport
+        let frame = pageFrame(in: full)
+        let raised = frame.height < full.height
+        if raised, !tab.aboveKeyboard { tab.aboveKeyboard = true }
+        if tab.web.frame != frame { tab.web.frame = frame }
+        if !raised, tab.aboveKeyboard { tab.aboveKeyboard = false }
+    }
 
     override func layoutSubviews() {
         super.layoutSubviews()
-        if let current, current.superview !== self, window != nil {
-            addSubview(current)
+        if let web = current?.web, web.superview !== self, window != nil {
+            addSubview(web)
         }
-        current?.frame = bounds
+        layoutPage()
     }
 
-    func show(_ page: UIView?) {
+    func show(_ tab: Tab?) {
         // Not "is it the same view" but "is it here": a web view can have only
         // one superview, and another stage asking for it takes it away.
-        if let page, page.superview === self {
-            current = page
-            return
+        if current === tab, tab == nil || tab?.web.superview === self { return }
+        if current?.web.superview === self {
+            current?.aboveKeyboard = false
+            current?.web.removeFromSuperview()
         }
-        if page == nil, current == nil { return }
-
-        current?.removeFromSuperview()
-        current = page
-        guard let page else { return }
+        lastTouch = nil
+        footerHeight = nil
+        movingPage?.removeFromSuperview()
+        keyboard = .null
+        current = tab
+        guard let page = tab?.web else { return }
         page.removeFromSuperview()
-        page.frame = bounds
+        page.frame = viewport
         addSubview(page)
         setNeedsLayout()
     }

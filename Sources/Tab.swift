@@ -454,12 +454,27 @@ final class Tab: NSObject, ObservableObject, Identifiable {
     func back() { web.goBack() }
     func forward() { web.goForward() }
 
+    /// While typing, the live web view ends above the keyboard. Its lower
+    /// edge is clear, even if the toolbar folds while the user scrolls.
+    private var bars: (top: CGFloat, bottom: CGFloat, least: CGFloat, most: CGFloat)?
+    var toolbarHeight: CGFloat { bars?.bottom ?? 0 }
+    var aboveKeyboard = false {
+        didSet {
+            guard aboveKeyboard != oldValue, let bars else { return }
+            cover(top: bars.top, bottom: bars.bottom, least: bars.least, most: bars.most)
+        }
+    }
+
     /// What of the page the status bar and the pill cover. From iOS 26 WebKit
     /// lays fixed and sticky elements out inside what's left, and lets the
     /// page scroll on under the covers; before, the page only learns the
     /// sizes its viewport can take (for lvh/svh), and the scroll view keeps
     /// room at the foot.
     func cover(top: CGFloat, bottom: CGFloat, least: CGFloat, most: CGFloat) {
+        bars = (top, bottom, least, most)
+        let bottom = aboveKeyboard ? 0 : bottom
+        let least = aboveKeyboard ? 0 : least
+        let most = aboveKeyboard ? 0 : most
         if #available(iOS 26.0, *) {
             let insets = UIEdgeInsets(top: top, left: 0, bottom: bottom, right: 0)
             if web.obscuredContentInsets != insets { web.obscuredContentInsets = insets }
@@ -476,6 +491,10 @@ final class Tab: NSObject, ObservableObject, Identifiable {
                 web.scrollView.contentInset.bottom = least
             }
             web.scrollView.verticalScrollIndicatorInsets = UIEdgeInsets(top: top, left: 0, bottom: bottom, right: 0)
+        } else {
+            let room = aboveKeyboard ? 0 : Metrics.pillRoom
+            web.scrollView.contentInset.bottom = room
+            web.scrollView.verticalScrollIndicatorInsets.bottom = room
         }
         let low = UIEdgeInsets(top: top, left: 0, bottom: least, right: 0)
         let high = UIEdgeInsets(top: top, left: 0, bottom: most, right: 0)
@@ -526,7 +545,7 @@ final class Tab: NSObject, ObservableObject, Identifiable {
     /// What's behind the page where it hasn't painted: its own colour once
     /// it has one, the app's ground before (never see-through: a picture
     /// of nothing came out black).
-    private var unpainted: UIColor {
+    var unpainted: UIColor {
         var alpha: CGFloat = 0
         if let color = web.underPageBackgroundColor?.resolvedColor(with: web.traitCollection) {
             color.getWhite(nil, alpha: &alpha)
@@ -555,7 +574,7 @@ final class Tab: NSObject, ObservableObject, Identifiable {
     /// The page as it is on screen, at once: what the screen shows, drawn
     /// in this very frame. For a motion that can't wait for WebKit's own
     /// picture, which comes a few frames later.
-    func now() -> UIImage? {
+    func now(keepForCard: Bool = true) -> UIImage? {
         guard !isBlank, web.window != nil, web.bounds.width > 0 else { return nil }
         // A page that hasn't drawn yet is see-through (no white flash in
         // the dark, see init): pictured as it is, its card came out black.
@@ -573,7 +592,7 @@ final class Tab: NSObject, ObservableObject, Identifiable {
         // Kept for the card too, always: the page zooms into its card with
         // this picture, and a card still showing an older one (a page
         // mid-load kept its last) changed under it as the zoom handed over.
-        keep(image)
+        if keepForCard { keep(image) }
         return image
     }
 

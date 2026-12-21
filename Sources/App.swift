@@ -62,6 +62,7 @@ struct ContentView: View {
 
     @Namespace private var space
     @StateObject private var keyboard = Keyboard()
+    @State private var fillHeight: CGFloat = 0
     @Environment(\.accessibilityReduceMotion) private var still
 
     /// How far the pages are walked sideways, in points.
@@ -228,8 +229,6 @@ struct ContentView: View {
                         newKind: { browser.newTab(private: $0) },
                         tabsMenu: { withAnimation(Motion.settle) { browser.tabsMenu = true } },
                         rail: rail,
-                        // Back stands up the rail, under the clock, where a
-                        // thumb reaches it as in Safari.
                         bookmarks: { browser.showingBookmarks = true },
                         others: othersOpen ? { Feel.tick(); browser.showingOthers = true } : nil
                     )
@@ -255,17 +254,15 @@ struct ContentView: View {
                         .transition(.move(edge: .bottom).combined(with: .opacity))
                 }
 
-                // Back up the Duo's rail, under the clock: a view of its
-                // own, placed from the top, so its taps are its own.
                 if rail.on, let tab = browser.active {
-                    RailNavigation(tab: tab, morph: max(0, min(1, lift)), over: browser.showingTabs) {
-                        browser.showingBookmarks = true
-                    }
+                    RailNavigation(tab: tab)
+                    .modifier(Handover(t: max(0, min(1, lift)), leaving: true, shrink: 0.3))
                     .padding(rail.edge, rail.inset)
-                    .padding(.top, Self.railBack - geo.safeAreaInsets.top)
+                    .padding(.top, RailNavigation.top(height: page.height, bottom: geo.safeAreaInsets.bottom) - geo.safeAreaInsets.top)
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: rail.leading ? .topLeading : .topTrailing)
                     .opacity(browser.finding || browser.editing || browser.zapping != nil ? 0 : 1)
-                    .allowsHitTesting(!landing && !browser.finding && !browser.editing && browser.zapping == nil)
+                    .allowsHitTesting(!browser.showingTabs && !landing && !browser.finding && !browser.editing && browser.zapping == nil)
+                    .accessibilityHidden(browser.showingTabs)
                 }
 
                 // Always there, shown by scale and opacity: put in and taken
@@ -328,12 +325,14 @@ struct ContentView: View {
                 // A page's form has the caret: Fill, over the keyboard.
                 if keyboard.height > 0, !browser.editing, !browser.finding {
                     FillButton(active: browser.active?.web)
+                        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { fillHeight = $0 }
+                        .onDisappear { fillHeight = 0 }
                         .padding(.bottom, keyboard.height - geo.safeAreaInsets.bottom + 10)
                 }
 
                 // A download under way, or just arrived: a round button
                 // over Tabs, by the thumb, there only while it matters.
-                DownloadButton()
+                DownloadButton(openManager: { browser.showingDownloads = true })
                     .padding(.trailing, rail.on && !rail.leading ? (rail.width - 44) / 2 : 18)
                     .padding(.leading, rail.on && rail.leading ? (rail.width - 44) / 2 : 18)
                     .padding(.bottom, topBar ? 16 : Metrics.pill + 22)
@@ -378,9 +377,8 @@ struct ContentView: View {
             // keyboard's curve and in its time.
             .animation(still ? Motion.quick : keyboard.curve, value: browser.editing)
         }
-        // Nothing here makes room for the keyboard by itself: the field
-        // follows it (above), and the pill stays under it, as Safari's does,
-        // when a page's own form raises it.
+        // The address field follows the keyboard above. For web forms
+        // StageView resizes just the live page, leaving the chrome in place.
         .ignoresSafeArea(.keyboard)
         .onChange(of: browser.showingTabs) { _, open in
             let target: CGFloat = open ? 1 : 0
@@ -408,6 +406,7 @@ struct ContentView: View {
         .onOpenURL { url in
             browser.settings = false
             browser.showingBookmarks = false
+            browser.showingDownloads = false
             browser.showingOthers = false
             browser.siteSheet = false
             if welcoming {
@@ -449,6 +448,9 @@ struct ContentView: View {
         .onAppear { askDefaultSoon() }
         .sheet(isPresented: $browser.showingBookmarks) {
             BookmarksView(browser: browser)
+        }
+        .sheet(isPresented: $browser.showingDownloads) {
+            DownloadManagerView()
         }
         .sheet(isPresented: $browser.showingOthers) {
             OtherTabs(browser: browser)
@@ -545,13 +547,6 @@ struct ContentView: View {
         }
     }
 
-    /// Where Back stands in the rail, from the screen's top: under the
-    /// camera, the clock and the signal, with room for the camera's pill to
-    /// grow. A live activity or the camera in use (a call, a delivery)
-    /// stretches it and pushes the clock and signal down about 34 points:
-    /// at 170 they came over Back (27 Nov, two testers).
-    static let railBack: CGFloat = 210
-
     /// A moment after the page has drawn, or after the welcome: not over
     /// the first thing the person sees.
     private func askDefaultSoon() {
@@ -616,7 +611,7 @@ struct ContentView: View {
     }
 
     private var measuredCard: CGRect? {
-        guard !still, prefs.tabCards, let tab = browser.active, tab.pin == nil,
+        guard !still, prefs.tabCards, browser.tabGroup != .bookmarks, let tab = browser.active, tab.pin == nil,
               tab.isPrivate == browser.privateView, !(browser.locked && tab.isPrivate),
               let rect = cardFrames.rects[tab.id], rect.width > 10 else { return nil }
         return rect
@@ -658,7 +653,8 @@ struct ContentView: View {
             // The live page, always at its full size. Hidden, not moved,
             // while its picture stands in for it.
             if let tab = browser.active {
-                Page(tab: tab, top: top, covered: browser.editing || (frozen != nil && !returning), edges: edges)
+                Page(tab: tab, top: top, covered: browser.editing || (frozen != nil && !returning),
+                     edges: edges, keyboardAccessory: fillHeight > 0 ? fillHeight + 16 : 0)
                     .opacity(frozen == nil || returning ? 1 : 0)
                     // Zoom owns the dissolve. A second fade to the page
                     // underneath briefly darkens the whole screen.

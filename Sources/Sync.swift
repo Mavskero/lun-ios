@@ -40,6 +40,12 @@ struct Bookmark: Codable, Identifiable, Hashable {
     var children: [Bookmark]?
 
     var isFolder: Bool { url == nil }
+
+    var webURL: URL? {
+        guard let url, let page = URL(string: url), let scheme = page.scheme?.lowercased(),
+              ["http", "https"].contains(scheme), page.host?.isEmpty == false else { return nil }
+        return page
+    }
 }
 
 /// A space, as much of it as the iPhone needs.
@@ -855,7 +861,14 @@ extension Sync: CKSyncEngineDelegate {
 final class Bookmarks: ObservableObject {
     static let shared = Bookmarks()
 
-    @Published private(set) var roots: [Bookmark] = []
+    @Published private(set) var roots: [Bookmark] = [] {
+        didSet { updateStartPages(startPages.map(\.id)) }
+    }
+    /// Only IDs are local preferences. The bookmark tree remains the
+    /// authority for names, addresses and deletions, including iCloud edits.
+    static let startLimit = 8
+    private static let startKey = "start.bookmarkIDs"
+    @Published private(set) var startPages: [Bookmark] = []
 
     private static var file: URL { Store.file("bookmarks.json") }
 
@@ -864,6 +877,38 @@ final class Bookmarks: ObservableObject {
            let saved = try? JSONDecoder().decode([Bookmark].self, from: data) {
             roots = saved
         }
+        let saved = Store.settings.stringArray(forKey: Self.startKey) ?? []
+        startPages = Self.selected(saved.compactMap(UUID.init(uuidString:)), in: roots)
+    }
+
+    static func selected(_ ids: [Bookmark.ID], in roots: [Bookmark]) -> [Bookmark] {
+        guard !ids.isEmpty else { return [] }
+        let pages = flat(roots).filter { $0.webURL != nil }
+        var seen = Set<Bookmark.ID>()
+        var result: [Bookmark] = []
+        for id in ids where seen.insert(id).inserted {
+            if let page = pages.first(where: { $0.id == id }) { result.append(page) }
+            if result.count == startLimit { break }
+        }
+        return result
+    }
+
+    func toggleStartPage(_ page: Bookmark) {
+        var ids = startPages.map(\.id)
+        if let index = ids.firstIndex(of: page.id) {
+            ids.remove(at: index)
+        } else {
+            guard ids.count < Self.startLimit, page.webURL != nil else { return }
+            ids.append(page.id)
+        }
+        updateStartPages(ids)
+    }
+
+    private func updateStartPages(_ ids: [Bookmark.ID]) {
+        let pages = Self.selected(ids, in: roots)
+        guard startPages != pages else { return }
+        startPages = pages
+        Store.settings.set(pages.map(\.id.uuidString), forKey: Self.startKey)
     }
 
     func add(_ url: URL, title: String) {
@@ -1093,39 +1138,36 @@ struct OtherTabs: View {
 /// be added, and a swipe takes one away.
 struct BookmarksView: View {
     @ObservedObject var browser: Browser
+    var embedded = false
     @ObservedObject private var store = Bookmarks.shared
     @Environment(\.dismiss) private var done
 
-    /// Opened from a folder on New tab: that folder, Bookmarks behind it.
-    @State private var path: [Bookmark.ID]
-
-    init(browser: Browser) {
-        self.browser = browser
-        _path = State(initialValue: browser.bookmarkFolder.map { [$0] } ?? [])
-        browser.bookmarkFolder = nil
-    }
-
     var body: some View {
-        NavigationStack(path: $path) {
-            Folder(browser: browser, nodes: store.roots, done: { done() })
+        NavigationStack {
+            Folder(browser: browser, nodes: store.roots, embedded: embedded, root: true, done: { if !embedded { done() } })
                 .navigationTitle("Bookmarks")
                 .navigationBarTitleDisplayMode(.inline)
                 .navigationDestination(for: Bookmark.ID.self) { id in
                     let node = Bookmarks.flat(store.roots).first { $0.id == id }
-                    Folder(browser: browser, nodes: node?.children ?? [], done: { done() })
+                    Folder(browser: browser, nodes: node?.children ?? [], embedded: embedded, done: { if !embedded { done() } })
                         .navigationTitle(node?.title ?? "")
                         .navigationBarTitleDisplayMode(.inline)
                 }
                 .toolbar {
-                    ToolbarItem(placement: .confirmationAction) { Button("Done") { done() } }
+                    if !embedded {
+                        ToolbarItem(placement: .confirmationAction) { Button("Done") { done() } }
+                    }
                     if let tab = browser.active, let url = tab.address, !tab.isPrivate, !store.contains(url) {
-                        ToolbarItem(placement: .bottomBar) {
+                        ToolbarItem(placement: embedded ? .topBarTrailing : .bottomBar) {
                             Button {
                                 Feel.tick()
                                 store.add(url, title: tab.title)
                             } label: {
-                                Label("Add this page", systemImage: "plus")
-                                    .labelStyle(.titleAndIcon)
+                                if embedded {
+                                    Label("Add this page", systemImage: "plus").labelStyle(.iconOnly)
+                                } else {
+                                    Label("Add this page", systemImage: "plus").labelStyle(.titleAndIcon)
+                                }
                             }
                         }
                     }
@@ -1137,10 +1179,13 @@ struct BookmarksView: View {
     private struct Folder: View {
         @ObservedObject var browser: Browser
         let nodes: [Bookmark]
+        let embedded: Bool
+        var root = false
         let done: () -> Void
 
         var body: some View {
             List {
+                if root { Section { StartBookmarksLink(embedded: embedded) } }
                 if nodes.isEmpty {
                     Text(Prefs.shared.sync
                          ? "No bookmarks yet. Add the page you're on; the ones you keep in Lun on your Mac show here too."
@@ -1180,10 +1225,108 @@ struct BookmarksView: View {
                     for index in offsets { Bookmarks.shared.remove(nodes[index].id) }
                 }
             }
+            .modifier(BookmarkBackground(embedded: embedded))
         }
     }
 }
 
+private struct BookmarkBackground: ViewModifier {
+    let embedded: Bool
+    func body(content: Content) -> some View {
+        if embedded {
+            content.scrollContentBackground(.hidden)
+                .containerBackground(.clear, for: .navigation)
+                .toolbarBackground(.hidden, for: .navigationBar)
+        } else {
+            content
+        }
+    }
+}
+
+struct StartBookmarksLink: View {
+    var embedded = false
+    @ObservedObject private var store = Bookmarks.shared
+
+    var body: some View {
+        NavigationLink {
+            StartBookmarksPicker(embedded: embedded)
+        } label: {
+            LabeledContent {
+                Text(verbatim: "\(store.startPages.count) / \(Bookmarks.startLimit)")
+                    .monospacedDigit()
+            } label: {
+                Label("Start Page Bookmarks", systemImage: "house")
+            }
+        }
+    }
+}
+
+private struct StartBookmarksPicker: View {
+    let embedded: Bool
+    @ObservedObject private var store = Bookmarks.shared
+    @State private var query = ""
+
+    var body: some View {
+        let pages = Bookmarks.flat(store.roots).filter { $0.webURL != nil }
+        let selected = Set(store.startPages.map(\.id))
+        List {
+            if !pages.isEmpty {
+                HStack {
+                    Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
+                    TextField("Search Bookmarks", text: $query)
+                        .textInputAutocapitalization(.never)
+                        .autocorrectionDisabled()
+                        .submitLabel(.done)
+                    if !query.isEmpty {
+                        Button { query = "" } label: { Image(systemName: "xmark.circle.fill") }
+                            .accessibilityLabel("Clear")
+                    }
+                }
+            }
+            Section {
+                ForEach(pages.filter { query.isEmpty || $0.title.localizedCaseInsensitiveContains(query)
+                    || $0.url?.localizedCaseInsensitiveContains(query) == true }) { page in
+                    let on = selected.contains(page.id)
+                    Button {
+                        Feel.tick()
+                        withAnimation(Motion.quick) { store.toggleStartPage(page) }
+                    } label: {
+                        HStack(spacing: 12) {
+                            SiteIcon(url: page.webURL)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(page.title).lineLimit(1)
+                                Text(page.url ?? "").font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                            }
+                            Spacer()
+                            Image(systemName: on ? "checkmark.circle.fill" : "circle")
+                                .foregroundStyle(on ? Color.accentColor : .secondary)
+                                .font(.title3)
+                        }
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityAddTraits(on ? .isSelected : [])
+                    .disabled(!on && selected.count >= Bookmarks.startLimit)
+                }
+            } header: {
+                Text("Choose up to 8 bookmarks. Leave all unchecked for a blank start page.")
+                    .textCase(nil)
+            }
+        }
+        .navigationTitle("Start Page Bookmarks")
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Text(verbatim: "\(selected.count) / \(Bookmarks.startLimit)").monospacedDigit().font(.subheadline)
+            }
+        }
+        .scrollDismissesKeyboard(.immediately)
+        .modifier(BookmarkBackground(embedded: embedded))
+        .overlay {
+            if pages.isEmpty { ContentUnavailableView("No bookmarks yet", systemImage: "book") }
+        }
+    }
+}
 
 /// A site's own small icon, the one its tab wears: the letter until it is
 /// there. Fetched once and kept (Favicons), then drawn at once.
