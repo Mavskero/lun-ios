@@ -130,14 +130,11 @@ struct ContentView: View {
 
                 deck(width: pageWidth, top: geo.safeAreaInsets.top, rail: rail)
                     .frame(width: width, alignment: rail.leading ? .trailing : .leading)
-                    .overlay(alignment: rail.leading ? .leading : .trailing) {
-                        // The band beside the page: what's at its top edge,
-                        // as Safari does, while the page fills the screen.
-                        // Laid over, at the rail's width: behind, the page's
-                        // own ground covered it.
+                    .background(alignment: rail.leading ? .leading : .trailing) {
+                        // Empty pages share a single gradient across the
+                        // whole screen, including the clock and controls.
                         if rail.on, let tab = browser.active {
-                            RailBand(tab: tab)
-                                .frame(width: rail.width)
+                            RailBand(tab: tab, width: rail.width)
                                 .opacity(Double(1 - min(1, lift * 3)))
                                 .ignoresSafeArea()
                                 .allowsHitTesting(false)
@@ -255,10 +252,10 @@ struct ContentView: View {
                 }
 
                 if rail.on, let tab = browser.active {
-                    RailNavigation(tab: tab)
+                    RailNavigation(tab: tab, browser: browser, height: page.height, bottom: geo.safeAreaInsets.bottom)
                     .modifier(Handover(t: max(0, min(1, lift)), leaving: true, shrink: 0.3))
                     .padding(rail.edge, rail.inset)
-                    .padding(.top, RailNavigation.top(height: page.height, bottom: geo.safeAreaInsets.bottom) - geo.safeAreaInsets.top)
+                    .padding(.top, -geo.safeAreaInsets.top)
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: rail.leading ? .topLeading : .topTrailing)
                     .opacity(browser.finding || browser.editing || browser.zapping != nil ? 0 : 1)
                     .allowsHitTesting(!browser.showingTabs && !landing && !browser.finding && !browser.editing && browser.zapping == nil)
@@ -323,7 +320,7 @@ struct ContentView: View {
                     .accessibilityHidden(!browser.editing)
 
                 // A page's form has the caret: Fill, over the keyboard.
-                if keyboard.height > 0, !browser.editing, !browser.finding {
+                if keyboard.height > 0, !browser.editing, !browser.finding, !browser.showingTabs {
                     FillButton(active: browser.active?.web)
                         .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { fillHeight = $0 }
                         .onDisappear { fillHeight = 0 }
@@ -584,6 +581,7 @@ struct ContentView: View {
             },
             zooming: zoomShown ? browser.activeID : nil,
             layer: layer,
+            keyboardRoom: max(0, keyboard.height - browser.safe.bottom),
             anchor: anchor,
             screen: screen,
             pageX: pageX
@@ -611,7 +609,7 @@ struct ContentView: View {
     }
 
     private var measuredCard: CGRect? {
-        guard !still, prefs.tabCards, browser.tabGroup != .bookmarks, let tab = browser.active, tab.pin == nil,
+        guard !still, prefs.tabCards, browser.tabGroup.showsTabs, let tab = browser.active, tab.pin == nil,
               tab.isPrivate == browser.privateView, !(browser.locked && tab.isPrivate),
               let rect = cardFrames.rects[tab.id], rect.width > 10 else { return nil }
         return rect
@@ -925,8 +923,14 @@ final class Frames {
 /// before the page drew).
 struct RailBand: View {
     @ObservedObject var tab: Tab
+    let width: CGFloat
 
     var body: some View {
-        (tab.isBlank || tab.failure != nil ? nil : tab.railColour).map { Color(uiColor: $0) } ?? Palette.ground
+        if tab.isBlank {
+            Aura()
+        } else {
+            ((tab.failure != nil ? nil : tab.railColour).map { Color(uiColor: $0) } ?? Palette.ground)
+                .frame(width: width)
+        }
     }
 }

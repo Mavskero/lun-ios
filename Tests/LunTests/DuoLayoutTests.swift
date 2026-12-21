@@ -49,13 +49,15 @@ final class DuoLayoutTests: XCTestCase {
     }
 
     func testNavigationGroupIsCentredAt618AndClearsTheBottomButtons() {
-        let halfHeight = Metrics.pill + 5
-        for height: CGFloat in [678, 720, 812] {
-            XCTAssertEqual(RailNavigation.top(height: height, bottom: 34) + halfHeight,
-                           height * 0.618, accuracy: 0.01)
+        for blank in [false, true] {
+            let group = blank ? TabGroupPicker.railHeight : 2 * Metrics.pill + 10
+            for height: CGFloat in [678, 720, 812] {
+                let top = RailNavigation.top(height: height, bottom: 34, blank: blank)
+                XCTAssertEqual(top + group / 2, height * 0.618, accuracy: 0.01)
+            }
+            let lowerEdge = RailNavigation.top(height: 420, bottom: 34, blank: blank) + group
+            XCTAssertLessThan(lowerEdge, 420 - 34 - 2 * Metrics.pill - 22)
         }
-        let lowerEdge = RailNavigation.top(height: 420, bottom: 34) + 2 * halfHeight
-        XCTAssertLessThan(lowerEdge, 420 - 34 - 2 * Metrics.pill - 22)
     }
 
     func testFoldedPillAlwaysClearsTheRail() {

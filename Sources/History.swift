@@ -33,25 +33,112 @@ struct Searched: Codable, Equatable {
     var last: Date
 }
 
+/// One successful top-level visit. Search terms and the address before a
+/// redirect contribute to completion but do not create extra rows.
+struct HistoryEntry: Codable, Identifiable, Equatable {
+    let id: UUID
+    let url: URL
+    var title: String
+    let date: Date
+    let search: String?
+    let typed: URL?
+    /// Older versions stored a single aggregate per address.
+    let previousCount: Int?
+
+    init(url: URL, title: String, date: Date, search: String? = nil, typed: URL? = nil, previousCount: Int? = nil) {
+        self.id = UUID()
+        self.url = url
+        self.title = title
+        self.date = date
+        self.search = search
+        self.typed = typed
+        self.previousCount = previousCount
+    }
+
+    var label: String { title.isEmpty ? (search ?? Address.pretty(url)) : title }
+    var domain: String { url.host() ?? Address.host(url) }
+}
+
 @MainActor
 final class History: ObservableObject {
     private var visits: [String: Visit] = [:]
     private var searched: [String: Searched] = [:]
-    private var saving = false
+    private var previousSearches: [Searched] = []
+    @Published private(set) var entries: [HistoryEntry] = []
 
-    init() { load() }
+    private let file: URL
+    private let searchesFile: URL
+    private let writer = DispatchQueue(label: "Lun.History", qos: .utility)
+    private var saving: DispatchWorkItem?
 
-    /// A results page came in: its words are a search to offer again.
-    func record(search words: String) {
-        let words = words.trimmingCharacters(in: .whitespacesAndNewlines)
-        let key = words.lowercased()
-        guard !key.isEmpty else { return }
-        var seen = searched[key] ?? Searched(words: words, count: 0, last: Date())
-        seen.words = words
-        seen.count += 1
-        seen.last = Date()
-        searched[key] = seen
+    init(directory: URL = Store.folder) {
+        file = directory.appendingPathComponent("history.json")
+        searchesFile = directory.appendingPathComponent("searches.json")
+        load()
+    }
+
+    /// Use the tab that finished navigating, even when a different tab or
+    /// a different segment of the switcher is in front.
+    @discardableResult
+    func record(_ url: URL, title: String, in tab: Tab,
+                typed: (url: URL, at: Date)? = nil, at date: Date = Date()) -> HistoryEntry.ID? {
+        guard !tab.isPrivate, !tab.consumeRestoration(of: url), let url = Self.webAddress(url) else { return nil }
+        let alias = typed.flatMap { source -> URL? in
+            guard Self.keeps(typed: source.url, for: url, after: date.timeIntervalSince(source.at)) else { return nil }
+            return Self.webAddress(source.url)
+        }
+        let item = HistoryEntry(url: url, title: title.trimmingCharacters(in: .whitespacesAndNewlines),
+                                date: date, search: Engine.words(in: url, custom: Prefs.shared.customEngine), typed: alias)
+        if let last = entries.last, last.date > date {
+            // A clock correction must not split a day into duplicate sections.
+            let position = entries.firstIndex { $0.date > date } ?? entries.endIndex
+            entries.insert(item, at: position)
+            rebuild()
+        } else {
+            entries.append(item)
+            index(item)
+        }
         save()
+        return item.id
+    }
+
+    /// WebKit sometimes supplies the title just after didFinish. Bind the
+    /// update to the exact visit, even if the URL was opened in two tabs.
+    func fillTitle(_ title: String, for id: HistoryEntry.ID) {
+        let title = title.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !title.isEmpty, let position = entries.lastIndex(where: { $0.id == id }),
+              entries[position].title.isEmpty else { return }
+        entries[position].title = title
+        let entry = entries[position]
+        for url in [entry.url, entry.typed].compactMap({ $0 }) {
+            let key = Address.pretty(url).lowercased()
+            if visits[key]?.last == entry.date { visits[key]?.title = title }
+        }
+        save()
+    }
+
+    private static func webAddress(_ url: URL) -> URL? {
+        guard let scheme = url.scheme?.lowercased(), ["http", "https"].contains(scheme),
+              url.host()?.isEmpty == false else { return nil }
+        guard url.user != nil || url.password != nil else { return url }
+        var parts = URLComponents(url: url, resolvingAgainstBaseURL: false)
+        parts?.user = nil
+        parts?.password = nil
+        return parts?.url
+    }
+
+    private func index(_ item: HistoryEntry) {
+        if let words = item.search {
+            let key = words.lowercased()
+            var seen = searched[key] ?? Searched(words: words, count: 0, last: item.date)
+            seen.words = words
+            seen.count += 1
+            seen.last = item.date
+            searched[key] = seen
+        } else {
+            index(item.url, title: item.title, date: item.date, count: item.previousCount ?? 1)
+        }
+        if let alias = item.typed { index(alias, title: item.title, date: item.date) }
     }
 
     /// Searches made before that what is typed starts, or starts a word of.
@@ -81,34 +168,25 @@ final class History: ObservableObject {
             .map(\.0)
     }
 
-    func record(_ url: URL, title: String) {
-        guard url.scheme?.hasPrefix("http") == true else { return }
+    private func index(_ url: URL, title: String, date: Date, count: Int = 1) {
         let key = Address.pretty(url).lowercased()
         guard !key.isEmpty else { return }
-
-        // Reading a deep page is also a visit to the site: nobody types a
-        // domain meaning to land halfway down it.
-        if let host = url.host(), key.contains("/") {
-            let root = (host.hasPrefix("www.") ? String(host.dropFirst(4)) : host).lowercased()
+        if key.contains("/") {
+            // The synthetic home page belongs only in address completion.
+            let root = Address.host(url).lowercased()
             var home = visits[root] ?? Visit(
-                url: "https://" + root + "/", key: root, title: "", count: 0, last: Date()
+                url: "https://" + root + "/", key: root, title: "", count: 0, last: date
             )
-            home.count += 1
-            home.last = Date()
+            home.count += count
+            home.last = date
             visits[root] = home
         }
-
-        if var seen = visits[key] {
-            seen.count += 1
-            seen.last = Date()
-            if !title.isEmpty { seen.title = title }
-            visits[key] = seen
-        } else {
-            visits[key] = Visit(
-                url: url.absoluteString, key: key, title: title, count: 1, last: Date()
-            )
-        }
-        save()
+        var seen = visits[key] ?? Visit(url: url.absoluteString, key: key, title: "", count: 0, last: date)
+        seen.url = url.absoluteString
+        seen.count += count
+        seen.last = date
+        if !title.isEmpty { seen.title = title }
+        visits[key] = seen
     }
 
     /// An address typed that the site answered from another one, twitter.com
@@ -166,36 +244,29 @@ final class History: ObservableObject {
         return rest.isEmpty ? nil : rest
     }
 
-    /// The sites visited most, lately: whole sites, not pages.
-    func top(_ limit: Int) -> [Suggestion] {
-        let now = Date()
-        return visits.values
-            .filter { !$0.key.contains("/") }
-            .sorted { frecency($0, now: now) > frecency($1, now: now) }
-            .prefix(limit)
-            .compactMap { visit in URL(string: visit.url).map { Suggestion(key: visit.key, title: visit.title, url: $0) } }
+    func remove(_ ids: Set<HistoryEntry.ID>) {
+        guard !ids.isEmpty else { return }
+        entries.removeAll { ids.contains($0.id) }
+        rebuild()
+        flush()
     }
 
-    /// A site taken out of Often visited: its visits go, pages and all, so
-    /// it only comes back by being visited again, often.
-    func remove(site key: String) {
-        objectWillChange.send()
-        visits = visits.filter { $0.key != key && !$0.key.hasPrefix(key + "/") }
-        save()
+    func forget(since moment: Date? = nil) {
+        if let moment {
+            entries.removeAll { $0.date >= moment }
+            previousSearches.removeAll { $0.last >= moment }
+        } else {
+            entries.removeAll()
+            previousSearches.removeAll()
+        }
+        rebuild()
+        flush()
     }
 
-    func forget() {
-        visits = [:]
-        searched = [:]
-        save()
-    }
-
-    /// What was visited since a moment: its places go. A place visited
-    /// before and again since goes too; there is no telling the visits apart.
-    func forget(since moment: Date) {
-        visits = visits.filter { $0.value.last < moment }
-        searched = searched.filter { $0.value.last < moment }
-        save()
+    private func rebuild() {
+        visits.removeAll(keepingCapacity: true)
+        searched = Dictionary(previousSearches.map { ($0.words.lowercased(), $0) }, uniquingKeysWith: { $1 })
+        for item in entries { index(item) }
     }
 
     private func rank(_ key: String, against needle: String) -> Double? {
@@ -220,45 +291,57 @@ final class History: ObservableObject {
         return text
     }
 
-    private static var file: URL { Store.file("history.json") }
-    private static var searchesFile: URL { Store.file("searches.json") }
+    private struct Archive: Codable {
+        let entries: [HistoryEntry]
+        let previousSearches: [Searched]
+    }
 
     private func load() {
-        if let data = try? Data(contentsOf: History.file),
-           let list = try? JSONDecoder().decode([Visit].self, from: data) {
-            visits = Dictionary(uniqueKeysWithValues: list.map { ($0.key, $0) })
+        let decoder = JSONDecoder()
+        let data = try? Data(contentsOf: file)
+        if let data, let archive = try? decoder.decode(Archive.self, from: data) {
+            entries = archive.entries
+            previousSearches = archive.previousSearches
+        } else {
+            // Older completion files have neither individual timestamps nor
+            // URLs for searches. Preserve only the last known real page.
+            if let data, let list = try? decoder.decode([Visit].self, from: data) {
+                entries = list.compactMap { place in
+                    guard !place.title.isEmpty || place.key.contains("/"),
+                          let raw = URL(string: place.url), let url = Self.webAddress(raw) else { return nil }
+                    return HistoryEntry(url: url, title: place.title, date: place.last, previousCount: place.count)
+                }.sorted { $0.date < $1.date }
+            }
+            if let words = try? Data(contentsOf: searchesFile) {
+                previousSearches = (try? decoder.decode([Searched].self, from: words)) ?? []
+            }
         }
-        if let data = try? Data(contentsOf: History.searchesFile),
-           let list = try? JSONDecoder().decode([Searched].self, from: data) {
-            searched = Dictionary(list.map { ($0.words.lowercased(), $0) }, uniquingKeysWith: { $1 })
-        }
+        rebuild()
     }
 
     private func save() {
-        guard !saving else { return }
-        saving = true
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { [weak self] in
-            guard let self else { return }
-            saving = false
-            let now = Date()
-            let list = self.visits.values
-                .sorted { self.frecency($0, now: now) > self.frecency($1, now: now) }
-                .prefix(1_000)
-                .map { $0 }
-            let words = self.searched.values
-                .sorted { $0.last > $1.last }
-                .prefix(500)
-                .map { $0 }
-            let file = History.file
-            let searchesFile = History.searchesFile
-            DispatchQueue.global(qos: .utility).async {
-                if let data = try? JSONEncoder().encode(list) {
-                    try? data.write(to: file, options: .atomic)
-                }
-                if let data = try? JSONEncoder().encode(words) {
-                    try? data.write(to: searchesFile, options: .atomic)
-                }
-            }
+        guard saving == nil else { return }
+        let work = DispatchWorkItem { [weak self] in self?.flush(wait: false) }
+        saving = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.5, execute: work)
+    }
+
+    func flushIfNeeded() {
+        if saving != nil { flush() }
+    }
+
+    /// Keep writes ordered so a pending save can never restore a removed
+    /// visit. One atomic file holds both visits and the old search phrases.
+    private func flush(wait: Bool = true) {
+        saving?.cancel()
+        saving = nil
+        let archive = Archive(entries: entries, previousSearches: previousSearches)
+        let write: @Sendable () -> Void = { [file, searchesFile] in
+            guard let data = try? JSONEncoder().encode(archive),
+                  (try? data.write(to: file, options: .atomic)) != nil else { return }
+            try? FileManager.default.removeItem(at: searchesFile)
         }
+        if wait { writer.sync(execute: write) }
+        else { writer.async(execute: write) }
     }
 }

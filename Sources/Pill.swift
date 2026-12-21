@@ -841,19 +841,29 @@ struct Handover: ViewModifier, Animatable {
 /// top and leave room for Downloads and Tabs on short screens.
 struct RailNavigation: View {
     @ObservedObject var tab: Tab
+    let browser: Browser
+    let height: CGFloat
+    let bottom: CGFloat
     private static let gap: CGFloat = 10
 
-    static func top(height: CGFloat, bottom: CGFloat) -> CGFloat {
-        let group = 2 * Metrics.pill + gap
+    static func top(height: CGFloat, bottom: CGFloat, blank: Bool = false) -> CGFloat {
+        let group = blank ? TabGroupPicker.railHeight : 2 * Metrics.pill + gap
         let last = height - bottom - (2 * Metrics.pill + 22) - gap - group
         return max(0, min(height * 0.618 - group / 2, last))
     }
 
     var body: some View {
-        VStack(spacing: Self.gap) {
-            arrow("chevron.left", "Back", enabled: tab.canGoBack) { tab.back() }
-            arrow("chevron.right", "Forward", enabled: tab.canGoForward) { tab.forward() }
+        Group {
+            if tab.isBlank {
+                TabGroupPicker(browser: browser, vertical: true, startPage: true)
+            } else {
+                VStack(spacing: Self.gap) {
+                    arrow("chevron.left", "Back", enabled: tab.canGoBack) { tab.back() }
+                    arrow("chevron.right", "Forward", enabled: tab.canGoForward) { tab.forward() }
+                }
+            }
         }
+        .padding(.top, Self.top(height: height, bottom: bottom, blank: tab.isBlank))
         .buttonStyle(.plain)
         .font(.scaled(17, weight: .medium))
         .foregroundStyle(.primary)

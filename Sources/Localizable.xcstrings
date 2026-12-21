@@ -39,6 +39,22 @@
         }
       }
     },
+    "%lld selected": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已选 %lld 项"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sélection : %lld"
+          }
+        }
+      }
+    },
     "%lld tabs": {
       "localizations": {
         "fr": {
@@ -506,6 +522,22 @@
         }
       }
     },
+    "Cancel": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "取消"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Annuler"
+          }
+        }
+      }
+    },
     "Cancel All Downloads": {
       "localizations": {
         "zh-Hans": {
@@ -598,6 +630,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Effacer les échecs"
+          }
+        }
+      }
+    },
+    "Clear Search": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "清除搜索内容"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Effacer la recherche"
           }
         }
       }
@@ -838,6 +886,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "Supprimer les %lld fichiers téléchargés ?"
+          }
+        }
+      }
+    },
+    "Delete %lld visits?": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "删除所选的 %lld 条历史记录？"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Supprimer les %lld visites sélectionnées ?"
           }
         }
       }
@@ -1386,6 +1450,22 @@
         }
       }
     },
+    "More from this site": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "查看此网站的更多记录"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autres visites de ce site"
+          }
+        }
+      }
+    },
     "New Private Tab": {
       "localizations": {
         "fr": {
@@ -1462,6 +1542,38 @@
           "stringUnit": {
             "state": "translated",
             "value": "Aucun téléchargement"
+          }
+        }
+      }
+    },
+    "No history yet": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "暂无历史记录"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun historique"
+          }
+        }
+      }
+    },
+    "No matching visits": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "没有匹配的历史记录"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun résultat"
           }
         }
       }
@@ -2826,6 +2938,22 @@
         }
       }
     },
+    "Open in Private Tab": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在无痕标签页中打开"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrir dans un onglet privé"
+          }
+        }
+      }
+    },
     "Open links in Lun": {
       "localizations": {
         "fr": {
@@ -2950,6 +3078,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "其他设备"
+          }
+        }
+      }
+    },
+    "Pages visited in private tabs are never saved here.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无痕标签页的访问不会保存在这里。"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les pages visitées en navigation privée ne sont jamais enregistrées ici."
           }
         }
       }
@@ -3482,6 +3626,22 @@
         }
       }
     },
+    "Search History": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "搜索历史记录"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rechercher dans l’historique"
+          }
+        }
+      }
+    },
     "Search or enter an address": {
       "localizations": {
         "fr": {
@@ -3526,6 +3686,38 @@
           "stringUnit": {
             "state": "translated",
             "value": "搜索引擎"
+          }
+        }
+      }
+    },
+    "Select %@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "选择“%@”"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sélectionner « %@ »"
+          }
+        }
+      }
+    },
+    "Select All": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "全选"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tout sélectionner"
           }
         }
       }

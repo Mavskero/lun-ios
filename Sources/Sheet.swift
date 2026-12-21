@@ -34,6 +34,7 @@ struct Sheet: View {
     /// Which part this is. The cards and the pins go under the page as it
     /// shrinks; the buttons along the top come down over it.
     var layer: Layer = .tabs
+    var keyboardRoom: CGFloat = 0
     /// The page's card where it rests, on screen: the camera every other
     /// card moves with.
     var anchor: CGRect?
@@ -112,7 +113,14 @@ struct Sheet: View {
     private var tabsLayer: some View {
         let out = 1 - shown
         return ZStack(alignment: .bottom) {
-            if browser.tabGroup == .bookmarks {
+            if browser.tabGroup == .history {
+                HistoryPage(browser: browser, history: browser.history)
+                    .padding(rail.edge, rail.on ? rail.width : 0)
+                    .padding(.top, max(0, topRoom))
+                    .padding(.bottom, max(keyboardRoom, browser.topBar ? 0 : 10 + Metrics.pill + 8))
+                    .opacity(Double(shown))
+                    .transition(.opacity)
+            } else if browser.tabGroup == .bookmarks {
                 BookmarksView(browser: browser, embedded: true)
                     .padding(rail.edge, rail.width)
                     .padding(.bottom, 10 + Metrics.pill + 8)
@@ -126,7 +134,7 @@ struct Sheet: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Aura().opacity(Double(min(1, shown * 1.8))).ignoresSafeArea())
         .onChange(of: away) { _, away in
-            if away, browser.tabGroup == .bookmarks {
+            if away, !browser.tabGroup.showsTabs {
                 browser.privateView = browser.active?.isPrivate ?? false
             }
         }
@@ -634,7 +642,6 @@ struct Sheet: View {
     }
     @State private var room = Room()
     @State private var position = ScrollPosition(edge: .top)
-    @Namespace private var sideSpace
     /// The pin held and moved, where the finger is, and where on the pin
     /// it took hold.
     @State private var carry: Tab.ID?
@@ -707,19 +714,29 @@ struct Sheet: View {
     private var header: some View {
         HStack(spacing: 8) {
             closeAllButton
-            sides
+            TabGroupPicker(browser: browser, vertical: rail.on)
             moreMenu
             Spacer(minLength: 0)
         }
     }
 
-    private var closeAllButton: some View {
+    @ViewBuilder private var closeAllButton: some View {
+        if browser.tabGroup == .history {
+            Button { browser.showingTabs = false } label: { headerButton("xmark") }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Done")
+        } else {
+            closeTabsButton
+        }
+    }
+
+    private var closeTabsButton: some View {
         Button {
             Feel.nudge()
             browser.askingCloseAll = true
         } label: { headerButton("xmark") }
         .buttonStyle(.plain)
-        .disabled(browser.tabGroup == .bookmarks || loose.isEmpty)
+        .disabled(!browser.tabGroup.showsTabs || loose.isEmpty)
         .accessibilityLabel("Close All")
     }
 
@@ -779,51 +796,13 @@ struct Sheet: View {
         .accessibilityLabel("More")
     }
 
-    /// All segments share the same selection and moving highlight.
-    private var sides: some View {
-        let layout = rail.on ? AnyLayout(VStackLayout(spacing: 2)) : AnyLayout(HStackLayout(spacing: 2))
-        return layout {
-            side("square.on.square", "Tabs", .tabs)
-            side("eyeglasses", "Private", .privateTabs)
-            if rail.on { side("book", "Bookmarks", .bookmarks) }
-        }
-        .padding(3)
-        .glass(Capsule(), interactive: true, else: Palette.wash)
-    }
-
     /// The same buttons as along the top, one over the other in a rail.
     private var column: some View {
         VStack(spacing: 10) {
             closeAllButton
-            sides
+            TabGroupPicker(browser: browser, vertical: rail.on)
             moreMenu
         }
-    }
-
-    private func side(_ symbol: String, _ name: LocalizedStringKey, _ group: Browser.TabGroup) -> some View {
-        let on = browser.tabGroup == group
-        return Button {
-            guard !on else { return }
-            Feel.tick()
-            withAnimation(Motion.settle) { browser.tabGroup = group }
-        } label: {
-            Image(systemName: symbol)
-                .font(.scaled(15, weight: .semibold))
-                .foregroundStyle(on ? Palette.ink : Palette.muted)
-                .frame(width: rail.on ? 42 : 44, height: rail.on ? 40 : 34)
-                .background {
-                    if on {
-                        Capsule().fill(Palette.ink.opacity(0.1))
-                            .matchedGeometryEffect(id: "side", in: sideSpace)
-                    }
-                }
-                .contentShape(Capsule())
-                .contentShape(.hoverEffect, Capsule())
-                .hoverEffect(.highlight)
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(name)
-        .accessibilityAddTraits(on ? .isSelected : [])
     }
 
     private func headerButton(_ symbol: String) -> some View {
@@ -1414,3 +1393,56 @@ struct Camera: GeometryEffect {
     }
 }
 
+
+/// Both rails use the same four positions and selection animation.
+struct TabGroupPicker: View {
+    @ObservedObject var browser: Browser
+    let vertical: Bool
+    var startPage = false
+    @Namespace private var sideSpace
+
+    static let railHeight: CGFloat = 4 * 40 + 3 * 2 + 2 * 3
+
+    var body: some View {
+        let layout = vertical ? AnyLayout(VStackLayout(spacing: 2)) : AnyLayout(HStackLayout(spacing: 2))
+        return layout {
+            side(startPage ? "plus" : "square.on.square", startPage ? "New tab" : "Tabs", .tabs)
+            side("eyeglasses", startPage ? "New private tab" : "Private", .privateTabs)
+            if vertical { side("book", "Bookmarks", .bookmarks) }
+            side("clock", "History", .history)
+        }
+        .padding(3)
+        .glass(Capsule(), interactive: true, else: Palette.wash)
+    }
+
+    private func side(_ symbol: String, _ name: LocalizedStringKey, _ group: Browser.TabGroup) -> some View {
+        let on = !startPage && browser.tabGroup == group
+        return Button {
+            guard !on else { return }
+            Feel.tick()
+            if startPage, group.showsTabs {
+                browser.newTab(private: group == .privateTabs)
+            } else {
+                withAnimation(Motion.settle) { browser.tabGroup = group }
+                if startPage { browser.showingTabs = true }
+            }
+        } label: {
+            Image(systemName: symbol)
+                .font(.scaled(15, weight: .semibold))
+                .foregroundStyle(on ? Palette.ink : Palette.muted)
+                .frame(width: vertical ? 42 : 44, height: vertical ? 40 : 34)
+                .background {
+                    if on {
+                        Capsule().fill(Palette.ink.opacity(0.1))
+                            .matchedGeometryEffect(id: "side", in: sideSpace)
+                    }
+                }
+                .contentShape(Capsule())
+                .contentShape(.hoverEffect, Capsule())
+                .hoverEffect(.highlight)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(name)
+        .accessibilityAddTraits(on ? .isSelected : [])
+    }
+}

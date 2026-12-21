@@ -74,6 +74,7 @@ final class Tab: NSObject, ObservableObject, Identifiable {
     let web: WKWebView
 
     @Published private(set) var title = ""
+    var visitAwaitingTitle: HistoryEntry.ID?
     @Published private(set) var address: URL?
     @Published private(set) var progress: Double = 0
     @Published private(set) var loading = false
@@ -156,6 +157,9 @@ final class Tab: NSObject, ObservableObject, Identifiable {
     /// Brought back from the last launch and not shown since: it has an
     /// address, a title and a picture, and no page until it's looked at.
     private(set) var pending: URL?
+    /// Restoring the existing document must not create a second history
+    /// entry, particularly if its original visit has since been deleted.
+    private var restoringAddress: URL?
     /// Woken and not drawn yet: its picture stays over the page until the
     /// page has something to show, so waking a tab never flashes white.
     @Published private(set) var wakeGround: UIColor?
@@ -185,9 +189,10 @@ final class Tab: NSObject, ObservableObject, Identifiable {
         isPrivate: Bool = false,
         key: String = UUID().uuidString
     ) {
-        self.isPrivate = isPrivate
+        let configuration = configuration ?? Web.configuration(private: isPrivate)
+        self.isPrivate = isPrivate || !configuration.websiteDataStore.isPersistent
         self.key = key
-        web = WKWebView(frame: .zero, configuration: configuration ?? Web.configuration())
+        web = WKWebView(frame: .zero, configuration: configuration)
         super.init()
         // Back is the window's Android-style swipe (EdgeBack.swift) while it is on.
         web.allowsBackForwardNavigationGestures = !EdgeBackPreferences.enabled
@@ -288,6 +293,7 @@ final class Tab: NSObject, ObservableObject, Identifiable {
     @discardableResult
     func go(to url: URL) -> WKNavigation? {
         endWake()
+        restoringAddress = nil
         pending = nil
         address = url
         title = ""
@@ -296,8 +302,9 @@ final class Tab: NSObject, ObservableObject, Identifiable {
     }
 
     /// A tab from the last launch: everything but the page.
-    func restore(_ url: URL, title: String, history: Data? = nil) {
+    func restore(_ url: URL, title: String, history: Data? = nil, fromSession: Bool = false) {
         pending = url
+        restoringAddress = fromSession ? url : nil
         address = url
         self.title = title
         kept = history
@@ -322,7 +329,7 @@ final class Tab: NSObject, ObservableObject, Identifiable {
     func wake() {
         if needsReload {
             needsReload = false
-            web.reload()
+            reloadAfterTermination()
         }
         guard let url = pending else { return }
         pending = nil
@@ -441,15 +448,25 @@ final class Tab: NSObject, ObservableObject, Identifiable {
         return colour
     }
 
-    func reload() { web.reload() }
-    func stop() { endWake(); web.stopLoading() }
+    func reloadAfterTermination() {
+        restoringAddress = address
+        web.reload()
+    }
+
+    func consumeRestoration(of url: URL) -> Bool {
+        defer { restoringAddress = nil }
+        return restoringAddress == url
+    }
+
+    func reload() { restoringAddress = nil; web.reload() }
+    func stop() { restoringAddress = nil; endWake(); web.stopLoading() }
 
     private func pulled() {
         #if DEBUG
         Probe.note("pulled")
         #endif
         Feel.tick()
-        if pending != nil { wake() } else { web.reload() }
+        if pending != nil { wake() } else { reload() }
     }
     func back() { web.goBack() }
     func forward() { web.goForward() }

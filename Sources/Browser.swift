@@ -45,9 +45,11 @@ final class Browser: NSObject, ObservableObject {
             if showingTabs && !oldValue { chrome.unfold(animated: true) }
         }
     }
-    /// The outer screen has a third segment. The wide toolbar keeps
-    /// its own Bookmarks button.
-    enum TabGroup { case tabs, privateTabs, bookmarks }
+    enum TabGroup {
+        case tabs, privateTabs, bookmarks, history
+
+        var showsTabs: Bool { self == .tabs || self == .privateTabs }
+    }
     @Published var tabGroup: TabGroup = .tabs
     var privateView: Bool {
         get { tabGroup == .privateTabs }
@@ -204,7 +206,7 @@ final class Browser: NSObject, ObservableObject {
             tab.pinHome = entry.home.flatMap(URL.init(string:))
             tab.pinName = entry.pinName
             tab.seen = entry.seen ?? Date()
-            tab.restore(url, title: entry.title, history: entry.history)
+            tab.restore(url, title: entry.title, history: entry.history, fromSession: true)
             if tab.icon == nil { Favicons.shared.prefetch(url) }
             tabs.append(tab)
         }
@@ -229,6 +231,7 @@ final class Browser: NSObject, ObservableObject {
     /// The app going to the background: the page in front is pictured, so it
     /// is what comes back first next time.
     func rest() {
+        history.flushIfNeeded()
         active?.capture()
         remember(now: true)
     }
@@ -277,6 +280,26 @@ final class Browser: NSObject, ObservableObject {
         holding = false
         chrome.unfold(animated: false)
         remember()
+    }
+
+    func openFromHistory(_ url: URL, privately: Bool) {
+        if let active, active.isBlank, active.isPrivate == privately {
+            open(url)
+        } else {
+            open(url, private: privately, behind: false)
+            editing = false
+            showingTabs = false
+        }
+    }
+
+    func deleteHistory(_ ids: Set<HistoryEntry.ID>) {
+        let removed = Set(history.entries.lazy.filter { ids.contains($0.id) }.map { $0.url.absoluteString })
+        history.remove(ids)
+        let forgotten = removed.subtracting(history.entries.lazy.map { $0.url.absoluteString })
+        if closed.contains(where: { forgotten.contains($0.url) }) {
+            closed.removeAll { forgotten.contains($0.url) }
+            Session.writeClosed(closed)
+        }
     }
 
     func select(_ tab: Tab) {
@@ -513,6 +536,15 @@ final class Browser: NSObject, ObservableObject {
         tab.$address
             .dropFirst()
             .sink { [weak self] _ in self?.remember() }
+            .store(in: &bag)
+        tab.$title
+            .dropFirst()
+            .sink { [weak self, weak tab] title in
+                guard let tab, let visit = tab.visitAwaitingTitle,
+                      !title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
+                tab.visitAwaitingTitle = nil
+                self?.history.fillTitle(title, for: visit)
+            }
             .store(in: &bag)
         // Dark pages: the page has painted its ground, so it has a look of
         // its own to be seen (see Dusk.look).
@@ -770,7 +802,7 @@ final class Browser: NSObject, ObservableObject {
     private func typingTab() -> Tab? {
         guard let here = active, here.pin != nil else { return active }
         here.capture()
-        let tab = Tab()
+        let tab = Tab(isPrivate: here.isPrivate)
         adopt(tab)
         activeID = tab.id
         // Typed from a pin, it is a new tab made from that pin.
@@ -958,7 +990,7 @@ extension Browser: WKNavigationDelegate, WKUIDelegate {
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
         VideoSeek.shared.forget(webView)
         if let tab = tabs.first(where: { $0.web === webView }), tab.id == activeID {
-            webView.reload()
+            tab.reloadAfterTermination()
         } else if let tab = tabs.first(where: { $0.web === webView }) {
             tab.needsReload = true
         }
@@ -1088,15 +1120,16 @@ extension Browser: WKNavigationDelegate, WKUIDelegate {
             completionHandler(nil)
             return
         }
-        let opener = tabs.first { $0.web === webView }
+        let privately = !webView.configuration.websiteDataStore.isPersistent
+            || tabs.first(where: { $0.web === webView })?.isPrivate == true
         // No preview of our own: WebKit shows the page itself above the menu.
-        let menu = UIContextMenuConfiguration(identifier: nil, previewProvider: nil) { _ in
+        let menu = UIContextMenuConfiguration(identifier: nil, previewProvider: nil) { [weak self] _ in
             UIMenu(children: [
                 UIAction(title: String(localized: "Open in New Tab"), image: UIImage(systemName: "plus.square.on.square")) { [weak self] _ in
-                    self?.open(url, private: opener?.isPrivate ?? false, behind: false)
+                    self?.open(url, private: privately, behind: false)
                 },
                 UIAction(title: String(localized: "Open Behind"), image: UIImage(systemName: "square.on.square")) { [weak self] _ in
-                    self?.open(url, private: opener?.isPrivate ?? false, behind: true)
+                    self?.open(url, private: privately, behind: true)
                 },
                 UIAction(title: String(localized: "Copy Link"), image: UIImage(systemName: "link")) { _ in
                     UIPasteboard.general.url = url
@@ -1123,6 +1156,7 @@ extension Browser: WKNavigationDelegate, WKUIDelegate {
 
     func webView(_ webView: WKWebView, didStartProvisionalNavigation navigation: WKNavigation!) {
         let tab = tabs.first { $0.web === webView }
+        tab?.visitAwaitingTitle = nil
         if webView === active?.web { chrome.unfold(animated: true) }
         tab?.reading = false
         // A try at a site that couldn't be found keeps its page up until
@@ -1212,18 +1246,9 @@ extension Browser: WKNavigationDelegate, WKUIDelegate {
               let url = tab.address
         else { return }
         let typed = typedTo.removeValue(forKey: tab.id)
-        if !tab.isPrivate {
-            // A results page is its words, not a place: every one of them
-            // is google.com/search to the places.
-            if let words = Engine.words(in: url, custom: Prefs.shared.customEngine) {
-                history.record(search: words)
-            } else {
-                history.record(url, title: tab.title)
-            }
-            if let typed, History.keeps(typed: typed.url, for: url, after: Date().timeIntervalSince(typed.at)) {
-                history.record(typed.url, title: tab.title)
-            }
-        }
+        let title = (webView.title ?? tab.title).trimmingCharacters(in: .whitespacesAndNewlines)
+        let visit = history.record(webView.url ?? url, title: title, in: tab, typed: typed)
+        tab.visitAwaitingTitle = title.isEmpty ? visit : nil
         Favicons.shared.fetch(for: tab)
         tab.readGround()
         // Again once the page is built: a page can set its own text size.
@@ -1258,11 +1283,11 @@ extension Browser: WKNavigationDelegate, WKUIDelegate {
         configuration.userContentController = WKUserContentController()
         // A window opened from a private tab is private too: it shares the
         // opener's store, which WebKit has already put in the configuration.
-        let opener = tabs.first { $0.web === webView }
-        let tab = Tab(configuration: configuration, isPrivate: opener?.isPrivate ?? false)
+        let opener = tabs.first { $0.web === webView } ?? (peek?.tab.web === webView ? peek?.tab : nil)
+        let tab = Tab(configuration: configuration, isPrivate: opener?.isPrivate == true || !webView.configuration.websiteDataStore.isPersistent)
         // A page opened it, a peeked one too: its page may close it again
         // (see webViewDidClose).
-        tab.opener = opener?.id ?? peek.flatMap { $0.tab.web === webView ? $0.tab.id : nil }
+        tab.opener = opener?.id
         active?.capture()
         // Next to the tab it came from, as a link opened from the menu is.
         prepare(tab)
