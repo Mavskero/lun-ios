@@ -15,6 +15,7 @@ struct Field: View {
     var top = false
 
     @FocusState private var typing: Bool
+    @Environment(\.scenePhase) private var scenePhase
     @State private var shake: CGFloat = 0
     @State private var refused = false
     @State private var drop: CGFloat = 0
@@ -78,6 +79,14 @@ struct Field: View {
                 guard browser.editing, !browser.typed.isEmpty else { return }
                 UIApplication.shared.sendAction(#selector(UIResponder.selectAll(_:)), to: nil, from: nil, for: nil)
             }
+        }
+        // The keyboard's own dismiss key can end editing without a tap on
+        // the backdrop. Return the empty page to its pill and shortcuts too.
+        // A bookmark menu temporarily hides the keyboard but keeps focus.
+        .onChange(of: typing) { _, focused in
+            guard !focused, browser.editing, blank, browser.rail.on,
+                  !browser.showingTabs, scenePhase == .active, !Keyboard.typing() else { return }
+            browser.dismiss()
         }
         .onChange(of: browser.refusals) { _, _ in
             Feel.refuse()
@@ -230,6 +239,7 @@ struct Start: View {
                     .font(.scaled(13, weight: .medium))
                     .foregroundStyle(Palette.muted)
                     .padding(.leading, 8)
+                    .allowsHitTesting(false)
                 LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 4), spacing: 12) {
                     ForEach(bookmarks.startPages) { page in
                         if let url = page.webURL { tile(page, url: url) }
