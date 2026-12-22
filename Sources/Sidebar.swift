@@ -57,7 +57,7 @@ struct Shell: View {
             .onChange(of: roomy, initial: true) { _, now in browser.roomy = now }
             .onChange(of: tabBar, initial: true) { _, now in browser.topBar = now }
         }
-        .onChange(of: scheme, initial: true) { _, now in Dusk.shared.dark = now == .dark }
+        .onChange(of: scheme, initial: true) { _, now in Dusk.shared.dark = (prefs.look.scheme ?? now) == .dark }
         // The screen below makes no room for the keyboard by itself (the
         // field follows it); this row mustn't either.
         .ignoresSafeArea(.keyboard)

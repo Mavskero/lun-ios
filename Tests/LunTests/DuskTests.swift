@@ -67,10 +67,10 @@ final class DuskTests: XCTestCase {
     func testDarkReaderChangesLiveStylesAndSwitchesWithoutReloading() async throws {
         let dusk = dusk()
         dusk.engine = .darkReader
-        dusk.saw("light.example", dark: false)
         let config = WKWebViewConfiguration()
         config.userContentController.addUserScript(WKUserScript(
-            source: dusk.update(for: "light.example"), injectionTime: .atDocumentStart, forMainFrameOnly: false, in: Dusk.world))
+            source: try XCTUnwrap(dusk.documentScript(for: "light.example")),
+            injectionTime: .atDocumentStart, forMainFrameOnly: false, in: Dusk.world))
         let web = WKWebView(frame: CGRect(x: 0, y: 0, width: 390, height: 700), configuration: config)
         web.overrideUserInterfaceStyle = .dark
         let window = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.flatMap(\.windows).first
@@ -87,6 +87,7 @@ final class DuskTests: XCTestCase {
         web.loadHTMLString("<!doctype html><style>body{background:white;color:black}</style><body>Sample</body>",
                            baseURL: URL(string: "https://light.example/"))
         try await check("document.body && DarkReader.isEnabled() && getComputedStyle(document.body).backgroundColor !== 'rgb(255, 255, 255)'")
+        dusk.saw("light.example", dark: false)
         let isolated = try await web.evaluateJavaScript("typeof window.DarkReader === 'undefined'")
         XCTAssertEqual(isolated as? Bool, true)
         _ = try await web.evaluateJavaScript("document.body.insertAdjacentHTML('beforeend','<div id=live style=\"background:white\">New</div>')")
@@ -99,6 +100,36 @@ final class DuskTests: XCTestCase {
         try await check("DarkReader.isEnabled() && __lunDusk.state().mode === 'darkReader' && getComputedStyle(document.documentElement).filter === 'none'")
         _ = try await web.evaluateJavaScript(Dusk.letGo, in: nil, contentWorld: Dusk.world)
         try await check("!DarkReader.isEnabled() && !document.querySelector('.darkreader') && getComputedStyle(document.body).backgroundColor === 'rgb(255, 255, 255)'")
+    }
+
+    func testAutomaticEnginesPreserveANativelyDarkFirstVisit() async throws {
+        for engine in [Dusk.Engine.lun, .darkReader] {
+            let dusk = dusk()
+            dusk.engine = engine
+            dusk.saw("mixed.example", dark: false)
+            let config = WKWebViewConfiguration()
+            config.userContentController.addUserScript(WKUserScript(
+                source: try XCTUnwrap(dusk.documentScript(for: "mixed.example")),
+                injectionTime: .atDocumentStart, forMainFrameOnly: false, in: Dusk.world))
+            let web = WKWebView(frame: CGRect(x: 0, y: 0, width: 390, height: 700), configuration: config)
+            web.overrideUserInterfaceStyle = .dark
+            let window = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.flatMap(\.windows).first
+            window?.insertSubview(web, at: 0)
+            defer { web.removeFromSuperview() }
+            web.loadHTMLString("<!doctype html><style>html,body{background:#121820;color:white}</style><body>Dark</body>",
+                               baseURL: URL(string: "https://mixed.example/night"))
+            var native = false
+            for _ in 0..<120 {
+                native = (try? await web.evaluateJavaScript("""
+                    window.__lunDusk?.state().native === true && !__lunDusk.state().shown &&
+                    getComputedStyle(document.body).backgroundColor === 'rgb(18, 24, 32)' &&
+                    !document.querySelector('.darkreader')
+                    """, in: nil, contentWorld: Dusk.world)) as? Bool == true
+                if native { break }
+                try await Task.sleep(for: .milliseconds(40))
+            }
+            XCTAssertTrue(native, "\(engine) must leave this document's native background alone")
+        }
     }
 
     func testNothingWhileOffOrWhileLunIsLight() {
@@ -116,12 +147,50 @@ final class DuskTests: XCTestCase {
         XCTAssertEqual(dusk.update(for: "example.com"), Dusk.letGo)
     }
 
-    func testAnUnknownSiteIsLookedAtBeforeItGetsAnything() {
+    func testFirstVisitMeasuresBeforePaintWithoutForcingEitherTheme() throws {
         let dusk = dusk()
         XCTAssertTrue(dusk.unsure("example.com"))
         XCTAssertFalse(dusk.wanted("example.com"))
         XCTAssertNil(dusk.script(for: "example.com"))
+        let first = try XCTUnwrap(dusk.documentScript(for: "example.com"))
+        XCTAssertTrue(first.contains("\"known\":null"))
+        XCTAssertFalse(first.contains("Dark Reader v"))
+        dusk.saw("example.com", dark: true)
+        XCTAssertNotNil(dusk.documentScript(for: "example.com"))
+        dusk.saw("example.com", dark: false)
+        dusk.engine = .darkReader
+        let next = try XCTUnwrap(dusk.documentScript(for: "example.com"))
+        XCTAssertTrue(next.contains("Dark Reader v"))
+        XCTAssertTrue(next.contains("\"known\":null"), "Each new document can have a different native theme.")
         XCTAssertNotNil(dusk.script(for: "example.com", light: true), "seen light just now")
+        dusk.choose(false, for: "example.com", native: false)
+        XCTAssertNil(dusk.documentScript(for: "example.com"))
+        XCTAssertNil(dusk.documentScript(for: nil))
+        dusk.dark = false
+        XCTAssertNil(dusk.documentScript(for: "another.example"))
+        dusk.dark = true
+        dusk.on = false
+        XCTAssertNil(dusk.documentScript(for: "another.example"))
+    }
+
+    func testDarkCoverIncludesRailEndsOnStopAndCannotSurviveANewDocument() {
+        let tab = Tab()
+        defer { tab.close() }
+        tab.beginDuskWait(true)
+        XCTAssertTrue(tab.duskPending)
+        XCTAssertEqual(tab.behindClock, Dusk.underPage)
+        XCTAssertEqual(tab.railColour, Dusk.underPage)
+        tab.dusked = true
+        tab.endDuskWait()
+        XCTAssertFalse(tab.duskPending)
+        XCTAssertEqual(tab.railColour, Dusk.underPage)
+        tab.beginDuskWait(true)
+        tab.stop()
+        XCTAssertFalse(tab.duskPending)
+        tab.beginDuskWait(true)
+        tab.beginDuskWait(false)
+        XCTAssertFalse(tab.dusked)
+        XCTAssertFalse(tab.duskPending)
     }
 
     func testALightSiteIsDarkenedFromItsNextPageAndADarkOneNever() {

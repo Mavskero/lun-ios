@@ -546,16 +546,6 @@ final class Browser: NSObject, ObservableObject {
                 self?.history.fillTitle(title, for: visit)
             }
             .store(in: &bag)
-        // Dark pages: the page has painted its ground, so it has a look of
-        // its own to be seen (see Dusk.look).
-        tab.$ground
-            .dropFirst()
-            .removeDuplicates()
-            .sink { [weak self, weak tab] _ in
-                guard let self, let tab else { return }
-                self.duskLook(tab)
-            }
-            .store(in: &bag)
     }
 
     // MARK: - the page's own menu
@@ -1027,7 +1017,11 @@ extension Browser: WKNavigationDelegate, WKUIDelegate {
             armHiding(webView, for: url)
             // The frames that were told about the last page's darkening go
             // with it.
-            duskTab(for: webView)?.duskFrames.removeAll()
+            if let tab = duskTab(for: webView) {
+                tab.duskFrames.removeAll()
+                // Back-forward cache restores may not deliver a response.
+                tab.duskHTML = Dusk.host(of: url) != nil
+            }
             // The computer's version of the site, when it was asked for.
             preferences.preferredContentMode = Sites.shared.prefs(url).desktop == true ? .desktop : .mobile
             // Where the tab's own frame is going, and how: a site that
@@ -1042,19 +1036,14 @@ extension Browser: WKNavigationDelegate, WKUIDelegate {
     /// The site's text size and hidden bits, as soon as the page is its own.
     func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) {
         VideoSeek.shared.forget(webView)
+        if let tab = duskTab(for: webView) {
+            tab.beginDuskWait(tab.duskHTML && Dusk.shared.adapts(Dusk.host(of: webView.url)))
+        }
         guard let tab = tabs.first(where: { $0.web === webView }) else { return }
         // A page came: no more tries at it, and the page that said it was
         // being tried goes (DNSRetry).
         tab.dnsRetry.stop()
         if tab.failure != nil { tab.failure = nil }
-        // A new page says for itself whether it is darkened, if it has the
-        // script to; one that hasn't, isn't.
-        if tab.dusked {
-            tab.dusked = false
-            webView.underPageBackgroundColor = nil
-        }
-        tab.duskNative = nil
-        tab.duskOverride = nil
         apply(Sites.shared.prefs(tab.address), to: tab)
         tab.readGround()
         tab.readEdge(force: false)
@@ -1094,6 +1083,10 @@ extension Browser: WKNavigationDelegate, WKUIDelegate {
     ) {
         let attachment = (response.response as? HTTPURLResponse)?
             .value(forHTTPHeaderField: "Content-Disposition")?.lowercased().hasPrefix("attachment") ?? false
+        if response.isForMainFrame, response.canShowMIMEType, !attachment, let tab = duskTab(for: webView) {
+            let mime = response.response.mimeType?.lowercased()
+            tab.duskHTML = mime == "text/html" || mime == "application/xhtml+xml"
+        }
         decisionHandler(response.canShowMIMEType && !attachment ? .allow : .download)
     }
 
@@ -1185,6 +1178,7 @@ extension Browser: WKNavigationDelegate, WKUIDelegate {
     private func failed(_ webView: WKWebView, _ error: Error) {
         if !webView.isLoading {
             webView.isOpaque = true
+            duskTab(for: webView)?.endDuskWait()
             tabs.first { $0.web === webView }?.endWake()
         }
         let error = error as NSError
@@ -1253,9 +1247,8 @@ extension Browser: WKNavigationDelegate, WKUIDelegate {
         tab.readGround()
         // Again once the page is built: a page can set its own text size.
         apply(Sites.shared.prefs(url), to: tab)
-        // Dark pages: once it has all come in, for a page that drew its
-        // look late.
-        duskLook(tab)
+        // A restored document from an older session may have no script.
+        if tab.duskHTML, tab.duskNative == nil, !tab.duskPending { duskLook(tab) }
     }
 
     /// A link asking for a new window gets a new tab — a real one, built on

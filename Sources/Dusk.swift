@@ -31,7 +31,13 @@ import WebKit
 
 @MainActor
 final class Dusk: ObservableObject {
-    static let shared = Dusk()
+    static let shared: Dusk = {
+        let dusk = Dusk()
+        // Restored tabs start loading before Shell observes its first scheme.
+        let look = Store.settings.string(forKey: "look").flatMap(Look.init) ?? .system
+        dusk.dark = look == .dark || (look == .system && UIScreen.main.traitCollection.userInterfaceStyle == .dark)
+        return dusk
+    }()
 
     private let store: UserDefaults
 
@@ -105,9 +111,19 @@ final class Dusk: ObservableObject {
         seen[host] = dark
     }
 
-    /// Whether a page on `host` is darkened from its first frame: on, Lun
-    /// dark, and the site switched on by hand or measured light already
-    /// this session. Nothing goes into any other page.
+    /// A new document can differ from the previous one on the same host.
+    /// Measure its own colours before revealing it, including on first visit.
+    func adapts(_ host: String?) -> Bool {
+        guard on, dark, let host else { return false }
+        return sites[host] != false
+    }
+
+    func documentScript(for host: String?) -> String? {
+        guard let host, adapts(host) else { return nil }
+        return page(config(for: host, newDocument: true))
+    }
+
+    /// A live page being updated after a settings change.
     func wanted(_ host: String?) -> Bool {
         guard on, dark, let host else { return false }
         if let chosen = sites[host] { return chosen }
@@ -121,7 +137,7 @@ final class Dusk: ObservableObject {
         return seen[host] != false
     }
 
-    /// For each new document on `host`, or nil. `light`: what the page up
+    /// For a loaded page on `host`, or nil. `light`: what the page up
     /// now was just seen to be, for a private tab, which keeps nothing.
     func script(for host: String?, light: Bool = false) -> String? {
         guard let host, wanted(host) || light && on && dark && sites[host] != false else { return nil }
@@ -145,11 +161,11 @@ final class Dusk: ObservableObject {
 
     /// Only the one site's answers, never the list of every site switched
     /// or measured: a page is told what it needs about itself.
-    private func config(for host: String, light: Bool = false, chosen: Bool? = nil) -> String {
+    private func config(for host: String, light: Bool = false, chosen: Bool? = nil, newDocument: Bool = false) -> String {
         // "filter" keeps a page to the filter even where the browser can do
         // colours: for comparing the two, set by hand.
         let mode = store.string(forKey: "dusk.mode") ?? "colours"
-        let known: Bool? = light ? false : seen[host]
+        let known: Bool? = newDocument ? nil : (light ? false : seen[host])
         let config: [String: Any] = ["on": true, "host": host, "mode": mode, "filter": Dusk.filters(host),
                                      "engine": engine.rawValue,
                                      "choice": (chosen ?? sites[host]).map { $0 as Any } ?? NSNull(),
@@ -168,11 +184,7 @@ final class Dusk: ObservableObject {
         host != "docs.google.com"
     }
 
-    /// Whether a page is dark, from outside it: a picture of what it shows,
-    /// 48 pixels wide, and how much of it is light. Nothing goes into the
-    /// page to find out, so a dark page, or one already dark by itself, gets
-    /// no script, observer or sheet at all. Nil when there is no picture to
-    /// be had, or nothing on it yet.
+    /// Fallback for a document already on screen when dark mode is enabled.
     static func look(at web: WKWebView, _ answer: @escaping @MainActor (Bool?) -> Void) {
         let config = WKSnapshotConfiguration()
         config.snapshotWidth = 48
@@ -773,7 +785,10 @@ final class Dusk: ObservableObject {
         if (!doc.body) return false;
         if (doc.readyState !== 'loading') return true;
         var links = doc.querySelectorAll('link[rel~="stylesheet"]');
-        for (var i = 0; i < links.length; i++) if (!links[i].sheet && !links[i].disabled) return false;
+        for (var i = 0; i < links.length; i++) {
+          var link = links[i];
+          if (!link.sheet && !link.disabled && (!link.media || matchMedia(link.media).matches)) return false;
+        }
         return true;
       };
 
@@ -846,6 +861,10 @@ final class Dusk: ObservableObject {
       // A page whose load never comes (a stream, a request left hanging).
       setTimeout(function () { growing.disconnect(); }, 15000);
       doc.addEventListener('DOMContentLoaded', soon);
+      // Restoring the back-forward cache doesn't run document-start scripts.
+      addEventListener('pageshow', function (e) {
+        if (e.persisted) { told = null; apply(); soon(); }
+      });
       // A change of look or of settings is taken at once, frame or no frame:
       // a tab in the background gets none until it is shown, and should be
       // right when it is. The measuring after can wait for one.
@@ -917,7 +936,11 @@ final class DuskRelay: NSObject, WKScriptMessageHandler {
                     DuskRelay.tell(frame, on, in: web) { gone in if gone { tab.duskFrames.removeAll { $0 === frame } } }
                 }
             }
-            web.underPageBackgroundColor = on ? Dusk.underPage : nil
+            if tab.duskPending {
+                if on || said["known"] as? Bool == true { tab.revealDuskAfterPaint() }
+            } else {
+                web.underPageBackgroundColor = on ? Dusk.underPage : nil
+            }
         }
     }
 
@@ -963,6 +986,7 @@ extension Browser {
     func redusk() {
         for tab in tabs + [peek?.tab].compactMap({ $0 }) {
             armHiding(tab.web, for: tab.address)
+            if !Dusk.shared.adapts(Dusk.host(of: tab.address)) { tab.endDuskWait() }
             guard tab.web.url != nil else { continue }
             let host = Dusk.host(of: tab.web.url)
             if canDusk(tab), let host, let choice = tab.duskOverride {
@@ -970,9 +994,9 @@ extension Browser {
             } else if tab.isPrivate, tab.duskNative == false,
                       let script = Dusk.shared.script(for: host, light: true) {
                 applyDusk(script, to: tab)
-            } else if Dusk.shared.unsure(host), !tab.dusked {
+            } else if Dusk.shared.unsure(host), !tab.dusked, !tab.duskPending {
                 duskLook(tab)
-            } else {
+            } else if !tab.duskPending {
                 applyDusk(Dusk.shared.update(for: host), to: tab)
             }
         }
@@ -993,10 +1017,10 @@ extension Browser {
     /// with nothing in it.
     func duskLook(_ tab: Tab) {
         let web = tab.web
-        guard let url = web.url, let host = Dusk.host(of: url), Dusk.shared.unsure(host), !tab.dusked, tab.duskOverride == nil,
+        guard !tab.duskPending, let url = web.url, let host = Dusk.host(of: url), Dusk.shared.unsure(host), !tab.dusked, tab.duskOverride == nil,
               tab.failure == nil else { return }
         Dusk.look(at: web) { [weak self, weak tab] dark in
-            guard let self, let tab, let dark, web.url == url, Dusk.shared.unsure(host), !tab.dusked, tab.duskOverride == nil else { return }
+            guard let self, let tab, !tab.duskPending, let dark, web.url == url, Dusk.shared.unsure(host), !tab.dusked, tab.duskOverride == nil else { return }
             tab.duskNative = dark
             // A private tab remembers nothing, not even this.
             if !tab.isPrivate { Dusk.shared.saw(host, dark: dark) }

@@ -95,15 +95,55 @@ final class Tab: NSObject, ObservableObject, Identifiable {
     /// names for itself, else its background. A darkened page's own
     /// colours are the light ones it was made in, so its ground stands
     /// there for all of them (Dusk.underPage).
-    var behindClock: UIColor? { wakeGround ?? (dusked ? ground : edge ?? tint ?? ground) }
+    var behindClock: UIColor? { wakeGround ?? (duskPending || dusked ? Dusk.underPage : edge ?? tint ?? ground) }
 
     /// The colour of a Duo's rail beside the page: the page's own background,
     /// as Safari does there, steady as the page scrolls; not its top bar,
     /// which made a white page's rail black.
-    var railColour: UIColor? { wakeGround ?? (dusked ? ground : ground ?? tint) }
+    var railColour: UIColor? { wakeGround ?? (duskPending || dusked ? Dusk.underPage : ground ?? tint) }
 
     /// Darkened by Lun, as its page last said (see Dusk.swift).
     @Published var dusked = false
+    @Published private(set) var duskPending = false
+    private var duskGeneration = 0
+    var duskHTML = false
+
+    /// Keep the previous page visible until commit. Once the new document
+    /// takes over, only reveal WebKit after it has composited its own theme
+    /// or the selected engine's first styles.
+    func beginDuskWait(_ needed: Bool) {
+        duskGeneration += 1
+        dusked = false
+        duskNative = nil
+        duskOverride = nil
+        duskPending = needed
+        web.underPageBackgroundColor = needed ? Dusk.underPage : nil
+        guard needed else { return }
+        let generation = duskGeneration
+        // A disabled script, suspended page, or document replaced by a
+        // viewer must never leave the user behind a permanent cover.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2) { [weak self] in
+            guard let self, self.duskGeneration == generation else { return }
+            self.endDuskWait()
+        }
+    }
+
+    func revealDuskAfterPaint() {
+        let generation = duskGeneration
+        web.callAsyncJavaScript("""
+            await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(() => done())));
+            """, arguments: [:], in: nil, in: Dusk.world) { [weak self] result in
+                guard let self, self.duskGeneration == generation, case .success = result else { return }
+                self.endDuskWait()
+            }
+    }
+
+    func endDuskWait() {
+        guard duskPending else { return }
+        duskGeneration += 1
+        web.underPageBackgroundColor = dusked ? Dusk.underPage : nil
+        duskPending = false
+    }
     /// What the page measured: true, dark by itself; nil, not yet measured.
     var duskNative: Bool?
     /// A private tab's explicit choice only survives on this document.
@@ -337,8 +377,10 @@ final class Tab: NSObject, ObservableObject, Identifiable {
         // clock and page must all start on the saved page's paper instead.
         // Without a JPEG, keep the launch screen's paper. Resolve it now
         // so applying Lun's own appearance won't flash the opposite tone.
+        let adaptive = Dusk.shared.adapts(Dusk.host(of: url))
+        if adaptive, let snapshot, !Snapshots.dark(snapshot) { self.snapshot = nil }
         wakeGround = snapshot.flatMap(Snapshots.paper)
-            ?? UIColor.systemBackground.resolvedColor(with: UIScreen.main.traitCollection)
+            ?? (adaptive ? Dusk.underPage : UIColor.systemBackground.resolvedColor(with: UIScreen.main.traitCollection))
         if let kept {
             self.kept = nil
             web.interactionState = kept
@@ -459,7 +501,7 @@ final class Tab: NSObject, ObservableObject, Identifiable {
     }
 
     func reload() { restoringAddress = nil; web.reload() }
-    func stop() { restoringAddress = nil; endWake(); web.stopLoading() }
+    func stop() { restoringAddress = nil; endWake(); endDuskWait(); web.stopLoading() }
 
     private func pulled() {
         #if DEBUG
@@ -529,7 +571,7 @@ final class Tab: NSObject, ObservableObject, Identifiable {
     /// keeps showing the page live, at its place on screen, whatever scale
     /// or offset it is given — the card that looked "re-laid out".)
     func snap(_ done: @escaping @MainActor (UIImage?) -> Void) {
-        guard !waking else { done(snapshot); return }
+        guard !waking, !duskPending else { done(snapshot); return }
         guard !isBlank, web.window != nil, web.bounds.width > 0 else {
             done(nil)
             return
@@ -717,6 +759,11 @@ enum Snapshots {
             return true
         }
         return drawn ? pixels : nil
+    }
+
+    static func dark(_ image: UIImage) -> Bool {
+        guard let pixels = sample(image, side: 16, quality: .low) else { return false }
+        return Dusk.dark(pixels) == true
     }
 
     /// Sample both margins, ignoring isolated text, pictures and the

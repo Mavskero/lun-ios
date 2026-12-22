@@ -263,11 +263,8 @@ extension Browser {
             .map { Zap.rule($0.selector) }
             .joined(separator: "\n")
         if !css.isEmpty { controller.addUserScript(Zap.arm(css)) }
-        // Only while it is on and Lun is dark: otherwise pages get nothing
-        // (see Dusk.swift). Before the document, so a site known to be light
-        // is never seen white. Every frame: a frame darkens its own document,
-        // led by its page.
-        if let dusk = Dusk.shared.script(for: Dusk.host(of: url)) {
+        // Measure even first visits inside the document before first paint.
+        if let dusk = Dusk.shared.documentScript(for: Dusk.host(of: url)) {
             controller.addUserScript(WKUserScript(source: dusk, injectionTime: .atDocumentStart,
                                                   forMainFrameOnly: false, in: Dusk.world))
         }

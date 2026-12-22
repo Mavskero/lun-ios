@@ -40,6 +40,11 @@ struct Page: View {
                     if !tab.isBlank { Palette.ground }
                     else if edges == .all { HomeBackground() }
                 }
+                .overlay {
+                    if tab.duskPending {
+                        Color(uiColor: Dusk.underPage).transition(.identity)
+                    }
+                }
                 .ignoresSafeArea(edges: edges)
             Band(tint: tab.isBlank || tab.failure != nil ? nil : tab.behindClock, height: top)
         }
