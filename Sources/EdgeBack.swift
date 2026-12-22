@@ -392,7 +392,11 @@ struct EdgeBackInstaller: UIViewRepresentable {
             WindowEdgeBack.install(on: window)
             SidebarSwipe.install(on: window)
             WindowEdgeBack.installOnNewWindows()
+            // In the default mode alone: never while something scrolls.
+            perform(#selector(prepareVolume), with: nil, afterDelay: 2, inModes: [.default])
         }
+
+        @objc private func prepareVolume() { VideoVolume.shared.prepare() }
     }
 }
 

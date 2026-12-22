@@ -103,23 +103,54 @@ enum VideoGesture {
     func hide() { label.removeFromSuperview() }
 }
 
-/// Mount the system volume control only for a volume drag. Keeping it in
-/// the window permanently would suppress the hardware buttons' volume HUD.
-@MainActor private final class VideoVolume {
-    private let control = MPVolumeView(frame: CGRect(x: -260, y: -70, width: 220, height: 44))
-    private(set) var usePlayer = false
-    var rejected = false
-    var lastStep: Int?
+/// The iPhone's own volume, set through the slider inside the system's volume
+/// control: there is no other way for an app. The slider comes a moment after
+/// the control is put in a window, and asked for in the same breath it was
+/// missing or switched off, so every drag fell back to the player's volume.
+/// The control is therefore put in soon after launch and stays, hidden:
+/// shown, it would keep the volume buttons' own HUD away, which is wanted
+/// only during a drag, with Lun's level on screen.
+@MainActor final class VideoVolume {
+    static let shared = VideoVolume()
+    /// How long a drag waits for the slider before it is the player's volume
+    /// that changes (the simulator, which has no volume of its own).
+    static let patience: TimeInterval = 0.5
 
-    init(in window: UIWindow) {
+    private let control = MPVolumeView(frame: CGRect(x: -260, y: -70, width: 220, height: 44))
+    private var hiding: DispatchWorkItem?
+
+    private init() {
         control.isUserInteractionEnabled = false
         control.accessibilityElementsHidden = true
-        window.addSubview(control)
-        control.layoutIfNeeded()
-        usePlayer = slider(in: control)?.isEnabled != true
+        control.isHidden = true
     }
 
-    private func slider(in view: UIView) -> UISlider? {
+    /// Making the control can hold the main thread up: done once the app has
+    /// settled (EdgeBackInstaller), not as a finger comes down.
+    func prepare() {
+        guard let window = EdgeBackMedia.mainWindow, control.window !== window else { return }
+        window.addSubview(control)
+    }
+
+    func begin() {
+        prepare()
+        hiding?.cancel()
+        control.isHidden = false
+        control.layoutIfNeeded()
+    }
+
+    /// A moment later: hidden with the last change still on its way, the
+    /// system would show its HUD for it.
+    func end() {
+        hiding?.cancel()
+        let work = DispatchWorkItem { [weak self] in self?.control.isHidden = true }
+        hiding = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1, execute: work)
+    }
+
+    /// Looked for each time: the control replaces its slider now and then.
+    private var slider: UISlider? { Self.slider(in: control) }
+    private static func slider(in view: UIView) -> UISlider? {
         if let slider = view as? UISlider { return slider }
         for child in view.subviews {
             if let slider = slider(in: child) { return slider }
@@ -127,20 +158,29 @@ enum VideoGesture {
         return nil
     }
 
+    /// The slider reads 0 until it has caught up with the system.
     var current: Double {
-        if let slider = slider(in: control) { return Double(slider.value) }
+        if let slider, slider.isEnabled { return Double(slider.value) }
         return Double(AVAudioSession.sharedInstance().outputVolume)
     }
 
     func set(_ level: Double) -> Bool {
-        guard let slider = slider(in: control), slider.isEnabled else { return false }
+        guard let slider else { return false }
         slider.setValue(Float(level), animated: false)
+        // Which of the two is listened to depends on the version of iOS.
         slider.sendActions(for: .valueChanged)
         slider.sendActions(for: .touchUpInside)
         return true
     }
+}
 
-    func detach() { control.removeFromSuperview() }
+/// One drag on the volume side.
+@MainActor private final class VolumeDrag {
+    let began = ProcessInfo.processInfo.systemUptime
+    var lastStep: Int?
+    /// The player's own volume wouldn't change either.
+    var rejected = false
+    var waiting: Bool { ProcessInfo.processInfo.systemUptime - began < VideoVolume.patience }
 }
 
 final class VideoSeekPan: UIPanGestureRecognizer, UIGestureRecognizerDelegate {
@@ -149,7 +189,7 @@ final class VideoSeekPan: UIPanGestureRecognizer, UIGestureRecognizerDelegate {
     private var direction: VideoGesture?
     private var origin = 0.0
     private var sensitivity = VideoGesture.standard
-    private var volume: VideoVolume?
+    private var volume: VolumeDrag?
     private let hud = VideoHUD()
 
     init() {
@@ -204,31 +244,36 @@ final class VideoSeekPan: UIPanGestureRecognizer, UIGestureRecognizerDelegate {
                 sensitivity = Store.settings.double(forKey: key)
                 if brightness { origin = Double(screen.brightness) }
                 else {
-                    let control = VideoVolume(in: window)
-                    volume = control
-                    origin = control.usePlayer ? drag.volume : control.current
+                    volume = VolumeDrag()
+                    VideoVolume.shared.begin()
+                    origin = VideoVolume.shared.current
                 }
             }
-            let level = VideoGesture.level(from: origin, dy: point.y - touch.start.y,
-                                           height: window.bounds.height, percent: sensitivity)
-            let title = brightness ? String(localized: "Brightness") : String(localized: "Volume")
-            var text = title + "  " + level.formatted(.percent.precision(.fractionLength(0)))
+            func level(from origin: Double) -> Double {
+                VideoGesture.level(from: origin, dy: point.y - touch.start.y,
+                                   height: window.bounds.height, percent: sensitivity)
+            }
+            func label(_ level: Double) -> String {
+                (brightness ? String(localized: "Brightness") : String(localized: "Volume"))
+                    + "  " + level.formatted(.percent.precision(.fractionLength(0)))
+            }
+            let system = level(from: origin)
+            var text = label(system)
             if brightness {
-                screen.brightness = CGFloat(level)
-            } else if let volume, volume.usePlayer {
-                let step = Int((level * 100).rounded())
-                if volume.rejected {
-                    text = String(localized: "Volume unavailable")
-                } else if step != volume.lastStep {
+                screen.brightness = CGFloat(system)
+            } else if let volume, !VideoVolume.shared.set(system), !volume.waiting {
+                // No system volume to set: the player's own.
+                let gain = level(from: drag.volume)
+                let step = Int((gain * 100).rounded())
+                text = volume.rejected ? String(localized: "Volume unavailable") : label(gain)
+                if !volume.rejected, step != volume.lastStep {
                     volume.lastStep = step
-                    VideoSeek.shared.setVolume(level, in: drag) { [weak self, weak volume, weak window] accepted in
+                    VideoSeek.shared.setVolume(gain, in: drag) { [weak self, weak volume, weak window] accepted in
                         guard !accepted, let self, let volume, self.volume === volume, let window else { return }
                         volume.rejected = true
                         self.hud.show(String(localized: "Volume unavailable"), over: player, in: window)
                     }
                 }
-            } else if volume?.set(level) != true {
-                text = String(localized: "Volume unavailable")
             }
             hud.show(text, over: player, in: window)
         }
@@ -242,7 +287,7 @@ final class VideoSeekPan: UIPanGestureRecognizer, UIGestureRecognizerDelegate {
 
     private func clear() {
         hud.hide()
-        volume?.detach()
+        if volume != nil { VideoVolume.shared.end() }
         volume = nil
         drag = nil
         direction = nil
