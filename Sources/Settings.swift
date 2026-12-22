@@ -29,6 +29,11 @@ struct Settings: View {
                     } label: {
                         Label("Downloads", systemImage: "arrow.down.circle")
                     }
+                    NavigationLink {
+                        VideoGestureSettings()
+                    } label: {
+                        Label("Video Gestures", systemImage: "play.rectangle")
+                    }
                 }
 
                 Section {
@@ -262,6 +267,59 @@ struct Settings: View {
         let short = info?["CFBundleShortVersionString"] as? String ?? "1.0"
         let build = info?["CFBundleVersion"] as? String ?? ""
         return build.isEmpty ? short : "\(short) (\(build))"
+    }
+}
+
+private struct VideoGestureSettings: View {
+    @AppStorage(VideoGesture.holdKey) private var hold = true
+    @AppStorage(VideoGesture.verticalKey) private var vertical = true
+    @AppStorage(VideoGesture.brightnessKey) private var brightness = VideoGesture.standard
+    @AppStorage(VideoGesture.volumeKey) private var volume = VideoGesture.standard
+
+    var body: some View {
+        Form {
+            Section {
+                Toggle("Hold for 3× Speed", isOn: $hold).tint(.green)
+            } footer: {
+                Text("Hold a playing video for 3× speed. Release to return to the previous speed.")
+            }
+            Section {
+                Toggle("Adjust Brightness and Volume", isOn: $vertical).tint(.green)
+                if vertical {
+                    sensitivity("Brightness", "sun.max", $brightness)
+                    sensitivity("Volume", "speaker.wave.2", $volume)
+                    Button("Reset Sensitivity") {
+                        brightness = VideoGesture.standard
+                        volume = VideoGesture.standard
+                    }
+                    .disabled(brightness == VideoGesture.standard && volume == VideoGesture.standard)
+                }
+            } footer: {
+                Text("Swipe up or down on the left half of a video for screen brightness, or on the right for volume. Each percentage is the change for half a screen of travel.")
+            }
+            Section {
+                Label("Swipe horizontally to seek", systemImage: "arrow.left.and.right")
+            } footer: {
+                Text("One video width spans the full duration. Gestures work on the page and in full screen.")
+            }
+        }
+        .navigationTitle("Video Gestures")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private func sensitivity(_ title: LocalizedStringKey, _ icon: String, _ value: Binding<Double>) -> some View {
+        VStack(spacing: 4) {
+            HStack {
+                Label(title, systemImage: icon)
+                Spacer()
+                Text(value.wrappedValue / 100, format: .percent.precision(.fractionLength(0)))
+                    .foregroundStyle(.secondary).monospacedDigit()
+            }
+            Slider(value: value, in: VideoGesture.range, step: 5)
+                .accessibilityLabel(Text(title))
+                .accessibilityValue(Text(value.wrappedValue / 100, format: .percent.precision(.fractionLength(0))))
+        }
+        .padding(.vertical, 3)
     }
 }
 

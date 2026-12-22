@@ -234,6 +234,22 @@
         }
       }
     },
+    "Adjust Brightness and Volume": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上下滑动调节亮度和音量"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Balayer pour régler la luminosité et le volume"
+          }
+        }
+      }
+    },
     "Ads allowed on %@": {
       "localizations": {
         "fr": {
@@ -518,6 +534,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "书签"
+          }
+        }
+      }
+    },
+    "Brightness": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "亮度"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Luminosité"
           }
         }
       }
@@ -1430,6 +1462,38 @@
           "stringUnit": {
             "state": "translated",
             "value": "即使开启同步，历史记录、网站图标和网站数据也只保存在此 iPad 上。"
+          }
+        }
+      }
+    },
+    "Hold a playing video for 3× speed. Release to return to the previous speed.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "长按播放中的视频，以 3 倍速播放。松手后恢复原来的倍速。"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Maintenez le doigt sur la vidéo en cours pour la lire à 3×. Relâchez pour retrouver la vitesse précédente."
+          }
+        }
+      }
+    },
+    "Hold for 3× Speed": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "长按 3 倍速"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Maintenir pour lire à 3×"
           }
         }
       }
@@ -3066,6 +3130,22 @@
         }
       }
     },
+    "One video width spans the full duration. Gestures work on the page and in full screen.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "横向滑动一个视频宽度对应整段时长。网页内和全屏播放均可使用视频手势。"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La largeur de la vidéo correspond à sa durée totale. Les gestes fonctionnent dans la page et en plein écran."
+          }
+        }
+      }
+    },
     "Open Behind": {
       "localizations": {
         "fr": {
@@ -3622,6 +3702,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "重新打开已关闭的标签页"
+          }
+        }
+      }
+    },
+    "Reset Sensitivity": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "恢复默认灵敏度"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réinitialiser la sensibilité"
           }
         }
       }
@@ -4362,6 +4458,38 @@
         }
       }
     },
+    "Swipe horizontally to seek": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "左右滑动快进或快退"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Balayer horizontalement pour avancer ou reculer"
+          }
+        }
+      }
+    },
+    "Swipe up or down on the left half of a video for screen brightness, or on the right for volume. Each percentage is the change for half a screen of travel.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在视频左半边上下滑动调节屏幕亮度，右半边调节音量。百分比表示滑动半个屏幕高度时的变化量。"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Balayez verticalement à gauche de la vidéo pour la luminosité, à droite pour le volume. Chaque pourcentage indique la variation pour un glissement sur la moitié de la hauteur de l’écran."
+          }
+        }
+      }
+    },
     "Switch to tab": {
       "localizations": {
         "fr": {
@@ -5082,6 +5210,22 @@
         }
       }
     },
+    "Video Gestures": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "视频手势"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gestes vidéo"
+          }
+        }
+      }
+    },
     "Violet": {
       "localizations": {
         "fr": {
@@ -5110,6 +5254,38 @@
           "stringUnit": {
             "state": "translated",
             "value": "鲜艳"
+          }
+        }
+      }
+    },
+    "Volume": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "音量"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volume"
+          }
+        }
+      }
+    },
+    "Volume unavailable": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "当前无法调节音量"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volume indisponible"
           }
         }
       }
