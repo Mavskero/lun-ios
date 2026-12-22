@@ -135,10 +135,12 @@ private struct Toolbar: View {
                     }
                     Spacer(minLength: 0)
                     HStack(spacing: 0) {
-                        button("plus", browser.privateView ? "New private tab" : "New tab") {
+                        button("plus", browser.privateView ? "New private tab" : "New tab", holdForPrivate: true) {
                             browser.newTab(private: browser.privateView)
                         }
                         button("square.on.square", "Tabs") {
+                            // Typing here, the keyboard would stay up over the cards.
+                            if browser.editing { browser.dismiss() }
                             browser.showingTabs.toggle()
                         }
                         .simultaneousGesture(LongPressGesture(minimumDuration: 0.4).onEnded { _ in
@@ -174,7 +176,7 @@ private struct Toolbar: View {
     }
 
     private func button(_ symbol: String, _ title: LocalizedStringKey, enabled: Bool = true,
-                        action: @escaping () -> Void) -> some View {
+                        holdForPrivate: Bool = false, action: @escaping () -> Void) -> some View {
         Button {
             Feel.tick()
             action()
@@ -187,7 +189,7 @@ private struct Toolbar: View {
                 .contentShape(.hoverEffect, Circle())
                 .hoverEffect(.highlight)
         }
-        .buttonStyle(.plain)
+        .bareButton(holdForPrivate: holdForPrivate ? browser : nil)
         .disabled(!enabled)
         .accessibilityLabel(Text(title))
     }
@@ -203,6 +205,35 @@ private struct AddressBox: View {
     let fold: CGFloat
 
     var body: some View {
+        shown
+            .opacity(browser.editing ? 0 : 1)
+            .allowsHitTesting(!browser.editing)
+            .accessibilityHidden(browser.editing)
+            // Typed right here, as in Safari, not in a second field below.
+            // Always there, hidden: it takes the caret when typing starts.
+            .overlay {
+                AddressField(browser: browser)
+                    .opacity(browser.editing ? 1 : 0)
+                    .allowsHitTesting(browser.editing)
+                    .accessibilityHidden(!browser.editing)
+            }
+            .glass(Capsule(), interactive: true, solid: 0.6, else: Palette.ground)
+            .overlay(alignment: .bottom) {
+                if tab.loading, tab.progress > 0, tab.progress < 1 {
+                    GeometryReader { proxy in
+                        Capsule()
+                            .fill(Color.accentColor)
+                            .frame(width: proxy.size.width * tab.progress, height: 2)
+                            .frame(maxHeight: .infinity, alignment: .bottom)
+                            .animation(.easeOut(duration: 0.2), value: tab.progress)
+                    }
+                    .padding(.horizontal, 14)
+                    .allowsHitTesting(false)
+                }
+            }
+    }
+
+    private var shown: some View {
         HStack(spacing: 4) {
             Button {
                 Feel.tick()
@@ -258,20 +289,6 @@ private struct AddressBox: View {
         }
         .padding(.horizontal, 10 * fold)
         .frame(height: 42 - 14 * fold)
-        .glass(Capsule(), interactive: true, solid: 0.6, else: Palette.ground)
-        .overlay(alignment: .bottom) {
-            if tab.loading, tab.progress > 0, tab.progress < 1 {
-                GeometryReader { proxy in
-                    Capsule()
-                        .fill(Color.accentColor)
-                        .frame(width: proxy.size.width * tab.progress, height: 2)
-                        .frame(maxHeight: .infinity, alignment: .bottom)
-                        .animation(.easeOut(duration: 0.2), value: tab.progress)
-                }
-                .padding(.horizontal, 14)
-                .allowsHitTesting(false)
-            }
-        }
     }
 }
 

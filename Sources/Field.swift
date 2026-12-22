@@ -10,32 +10,21 @@ import SwiftUI
 struct Field: View {
     @ObservedObject var browser: Browser
     let space: Namespace.ID
-    /// Under Safari's toolbar (TopBar.swift): the field first, what it
-    /// thinks you mean below it, and pushed up to put away.
+    /// Under Safari's toolbar (TopBar.swift): typing happens in the toolbar's
+    /// own address box, so here is only what it thinks you mean, pushed up
+    /// to put away.
     var top = false
 
-    @FocusState private var typing: Bool
-    @Environment(\.scenePhase) private var scenePhase
-    @State private var shake: CGFloat = 0
-    @State private var refused = false
     @State private var drop: CGFloat = 0
-    /// The address it opens on is selected, as in Safari: the first letter
-    /// typed replaces it, and a tap places the caret to edit it instead.
-    /// Done by the text field itself (select all), never through SwiftUI's
-    /// selection binding: its indices come from the field's own copy of the
-    /// text, and checking them against ours stopped the app (iOS 18 in build
-    /// 6, every iOS in build 8). Text put in by code leaves the caret at its
-    /// end, which is what Fill In wants.
     private var blank: Bool { browser.active?.isBlank ?? true }
 
     /// Put text in the field with the caret after it, to go on typing.
     private func fill(_ text: String) {
-        browser.typed = text
+        browser.retype(text)
     }
 
     var body: some View {
         VStack(spacing: 8) {
-            if top { field }
             if !top { Spacer(minLength: 0) }
 
             if !(browser.offers.isEmpty && browser.searches.isEmpty) {
@@ -48,7 +37,7 @@ struct Field: View {
                     .transition(.opacity)
             }
 
-            if top { Spacer(minLength: 0) } else { field }
+            if top { Spacer(minLength: 0) } else { AddressField(browser: browser, space: space) }
         }
         .padding(.horizontal, 14)
         .padding(.bottom, 10)
@@ -67,36 +56,6 @@ struct Field: View {
                     withAnimation(Motion.settle) { drop = 0 }
                 }
         )
-        // Always there, hidden while the pill shows: it takes the caret when
-        // it's raised and gives it back when it's put away.
-        .onChange(of: browser.editing, initial: true) { _, _ in
-            // An incoming link can close the field during its first layout.
-            typing = browser.editing
-            guard browser.editing else { return }
-            // Selected once the field has the caret: before, the focus
-            // change drops it. Sent to whatever has the caret: the field.
-            DispatchQueue.main.async {
-                guard browser.editing, !browser.typed.isEmpty else { return }
-                UIApplication.shared.sendAction(#selector(UIResponder.selectAll(_:)), to: nil, from: nil, for: nil)
-            }
-        }
-        // The keyboard's own dismiss key can end editing without a tap on
-        // the backdrop. Return the empty page to its pill and shortcuts too.
-        // A bookmark menu temporarily hides the keyboard but keeps focus.
-        .onChange(of: typing) { _, focused in
-            guard !focused, browser.editing, blank, browser.rail.on,
-                  !browser.showingTabs, scenePhase == .active, !Keyboard.typing() else { return }
-            browser.dismiss()
-        }
-        .onChange(of: browser.refusals) { _, _ in
-            Feel.refuse()
-            shake = 0
-            refused = true
-            withAnimation(.easeOut(duration: 0.5)) { shake = 1 }
-        }
-        .onChange(of: browser.typed) { _, _ in
-            withAnimation(Motion.quick) { refused = false }
-        }
         .animation(Motion.settle, value: browser.offers)
         .animation(Motion.settle, value: browser.searches)
     }
@@ -166,8 +125,118 @@ struct Field: View {
         .padding(6)
         .background(Glass(shape: RoundedRectangle(cornerRadius: 24, style: .continuous)))
     }
+}
 
-    private var field: some View {
+/// Where an address is typed: the pill's place on a narrow screen, inside the
+/// toolbar's address box on a wide one (`space` nil). It takes the caret when
+/// it's raised and gives it back when it's put away.
+struct AddressField: View {
+    @ObservedObject var browser: Browser
+    /// Where the pill's shape is named, for the field to grow out of it; nil
+    /// in the toolbar, whose box has a shape of its own.
+    var space: Namespace.ID?
+
+    @FocusState private var typing: Bool
+    @Environment(\.scenePhase) private var scenePhase
+    @State private var shake: CGFloat = 0
+    @State private var refused = false
+    private var blank: Bool { browser.active?.isBlank ?? true }
+
+    var body: some View {
+        surface
+            .modifier(Shake(travel: shake))
+            .animation(Motion.quick, value: browser.typed.isEmpty)
+            // Always there, hidden while the pill shows.
+            .onChange(of: browser.editing, initial: true) { _, _ in
+                // An incoming link can close the field during its first layout.
+                typing = browser.editing
+                if browser.editing { selectAll() }
+            }
+            .onChange(of: browser.caretAsked) { _, _ in
+                guard browser.editing else { return }
+                if typing {
+                    takeWords()
+                } else {
+                    typing = true
+                    selectAll()
+                }
+            }
+            // The keyboard's own dismiss key can end editing without a tap on
+            // the backdrop. Return the empty page to its pill and shortcuts too.
+            // A bookmark menu temporarily hides the keyboard but keeps focus.
+            .onChange(of: typing) { _, focused in
+                if focused { takeWords() }
+                guard !focused, browser.editing, blank, browser.rail.on,
+                      !browser.showingTabs, scenePhase == .active, !Keyboard.typing() else { return }
+                browser.dismiss()
+            }
+            .onChange(of: browser.refusals) { _, _ in
+                Feel.refuse()
+                shake = 0
+                refused = true
+                withAnimation(.easeOut(duration: 0.5)) { shake = 1 }
+            }
+            .onChange(of: browser.typed) { _, _ in
+                withAnimation(Motion.quick) { refused = false }
+            }
+    }
+
+    /// What the field shows, made what `typed` says. After words entered with
+    /// a Chinese keyboard, SwiftUI no longer passed ours on to the text field:
+    /// cleared, it kept the old ones, drawn over the placeholder.
+    private func takeWords() {
+        DispatchQueue.main.async {
+            guard browser.editing, let field = UIResponder.edgeBackFirstResponder() as? UITextField,
+                  field.text != browser.typed else { return }
+            field.unmarkText()
+            field.text = browser.typed
+        }
+    }
+
+    /// The address it opens on is selected, as in Safari: the first letter
+    /// typed replaces it, and a tap places the caret to edit it instead.
+    /// Done by the text field itself (select all), never through SwiftUI's
+    /// selection binding: its indices come from the field's own copy of the
+    /// text, and checking them against ours stopped the app (iOS 18 in build
+    /// 6, every iOS in build 8). Text put in by code leaves the caret at its
+    /// end, which is what Fill In wants.
+    /// Only once the field has the caret: before, the focus change drops it.
+    /// Sent to whatever has the caret: the field.
+    private func selectAll() {
+        DispatchQueue.main.async {
+            guard browser.editing, !browser.typed.isEmpty else { return }
+            UIApplication.shared.sendAction(#selector(UIResponder.selectAll(_:)), to: nil, from: nil, for: nil)
+        }
+    }
+
+    @ViewBuilder private var surface: some View {
+        if let space {
+            input
+                .padding(.leading, 20)
+                .padding(.trailing, 10)
+                .frame(height: 52)
+                .background {
+                    ZStack {
+                        if blank { Breath(radius: 18) }
+                        Glass(shape: RoundedRectangle(cornerRadius: 24, style: .continuous))
+                            .overlay(refusal(RoundedRectangle(cornerRadius: 24, style: .continuous)))
+                            .matchedGeometryEffect(id: "pill", in: space, isSource: browser.editing)
+                    }
+                }
+        } else {
+            input
+                .padding(.leading, 16)
+                .padding(.trailing, 6)
+                .frame(height: 42)
+                .overlay(refusal(Capsule()).allowsHitTesting(false))
+        }
+    }
+
+    private func refusal<S: InsettableShape>(_ shape: S) -> some View {
+        shape.strokeBorder(Color.red.opacity(refused ? 0.35 : 0), lineWidth: 1)
+    }
+
+    private var input: some View {
         HStack(spacing: 10) {
             ZStack(alignment: .leading) {
                 if browser.typed.isEmpty {
@@ -191,12 +260,13 @@ struct Field: View {
                     .autocorrectionDisabled()
                     .submitLabel(.go)
                     .onSubmit { browser.submit() }
+                    .accessibilityLabel("Search or enter an address")
             }
             .font(.scaled(16))
 
             if !browser.typed.isEmpty {
                 Button {
-                    browser.typed = ""
+                    browser.retype("")
                 } label: {
                     Image(systemName: "xmark.circle.fill")
                         .font(.scaled(16))
@@ -208,22 +278,6 @@ struct Field: View {
                 .transition(.opacity)
             }
         }
-        .padding(.leading, 20)
-        .padding(.trailing, 10)
-        .frame(height: 52)
-        .background {
-            ZStack {
-                if blank { Breath(radius: 18) }
-                Glass(shape: RoundedRectangle(cornerRadius: 24, style: .continuous))
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 24, style: .continuous)
-                            .strokeBorder(Color.red.opacity(refused ? 0.35 : 0), lineWidth: 1)
-                    )
-                    .matchedGeometryEffect(id: "pill", in: space, isSource: browser.editing)
-            }
-        }
-        .modifier(Shake(travel: shake))
-        .animation(Motion.quick, value: browser.typed.isEmpty)
     }
 }
 

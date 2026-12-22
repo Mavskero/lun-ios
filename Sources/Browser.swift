@@ -90,6 +90,10 @@ final class Browser: NSObject, ObservableObject {
     /// Pages closed lately, newest first, to bring back.
     @Published private(set) var closed: [Session.Entry] = []
     private var findWatch: NSObjectProtocol?
+    /// Bumped each time typing starts from words of ours (`typed`, or none):
+    /// the field takes them and the caret, even if it was already up, with
+    /// other words in it or the keyboard put away.
+    @Published private(set) var caretAsked = 0
     /// Bumped when what was typed can't be anywhere. The field shivers.
     @Published private(set) var refusals = 0
     /// A word over the pill, and gone: the Mac's toasts.
@@ -239,6 +243,12 @@ final class Browser: NSObject, ObservableObject {
     // MARK: - tabs
 
     func newTab(private: Bool = false) {
+        defer {
+            // The tabs shown are the new one's kind, even when it was the
+            // empty tab already in front.
+            if privateView != `private` { privateView = `private` }
+            caretAsked += 1
+        }
         // Already on an empty new tab: that one, not another beside it.
         if let here = active, here.isBlank, here.pin == nil, here.isPrivate == `private` {
             chrome.unfold(animated: false)
@@ -728,6 +738,13 @@ final class Browser: NSObject, ObservableObject {
         } ?? ""
         holding = false
         editing = true
+        caretAsked += 1
+    }
+
+    /// Other words in the field, with the caret after them, to go on typing.
+    func retype(_ words: String) {
+        typed = words
+        caretAsked += 1
     }
 
     func dismiss() {
@@ -1023,7 +1040,9 @@ extension Browser: WKNavigationDelegate, WKUIDelegate {
                 tab.duskHTML = Dusk.host(of: url) != nil
             }
             // The computer's version of the site, when it was asked for.
-            preferences.preferredContentMode = Sites.shared.prefs(url).desktop == true ? .desktop : .mobile
+            let desktop = Sites.shared.prefs(url).desktop == true
+            preferences.preferredContentMode = desktop ? .desktop : .mobile
+            webView.customUserAgent = desktop ? Web.desktopUserAgent : nil
             // Where the tab's own frame is going, and how: a site that
             // can't be found is tried again only for a plain GET (DNSRetry).
             tabs.first { $0.web === webView }?.dnsRetry.going(

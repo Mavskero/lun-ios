@@ -1441,7 +1441,7 @@ struct TabGroupPicker: View {
                 .contentShape(.hoverEffect, Capsule())
                 .hoverEffect(.highlight)
         }
-        .buttonStyle(.plain)
+        .bareButton(holdForPrivate: startPage && group == .tabs ? browser : nil)
         .accessibilityLabel(name)
         .accessibilityAddTraits(on ? .isSelected : [])
     }

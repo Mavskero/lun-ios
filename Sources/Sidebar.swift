@@ -202,7 +202,7 @@ struct Sidebar: View {
             .contentShape(.hoverEffect, RoundedRectangle(cornerRadius: 12, style: .continuous))
             .hoverEffect(.highlight)
         }
-        .buttonStyle(.plain)
+        .bareButton(holdForPrivate: browser)
     }
 
     private var foot: some View {

@@ -228,6 +228,37 @@ struct Hold: UIGestureRecognizerRepresentable {
     }
 }
 
+/// A button that also answers being held. The button's own press would still
+/// go off as the finger lifts after a hold; with these two recognizers, a
+/// touch is one or the other.
+private struct Holdable: PrimitiveButtonStyle {
+    let hold: () -> Void
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .gesture(Tap { configuration.trigger() })
+            .gesture(Hold {
+                Feel.nudge()
+                hold()
+            })
+    }
+}
+
+extension View {
+    /// A bare button; given the browser it is New tab's, and held it opens a
+    /// private one, the private tabs showing with it. Put on the button
+    /// itself: of two styles, the inner one wins.
+    @ViewBuilder
+    func bareButton(holdForPrivate browser: Browser?) -> some View {
+        if let browser {
+            buttonStyle(Holdable { browser.newTab(private: true) })
+                .accessibilityAction(named: "New private tab") { browser.newTab(private: true) }
+        } else {
+            buttonStyle(.plain)
+        }
+    }
+}
+
 // MARK: - the keyboard
 
 /// Where the keyboard is, moved the way the keyboard moves. The field rides on

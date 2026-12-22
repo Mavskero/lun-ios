@@ -53,9 +53,17 @@ enum Web {
     /// oldest layout or a captcha. This is the tail Safari sends, with
     /// Safari's version taken from the system's: Safari's major version is
     /// iOS's from iOS 26 on, and was iOS's own before that too.
-    static let userAgentTail: String = {
+    static let userAgentTail = "\(safariVersion) Mobile/15E148 Safari/604.1"
+
+    /// What Safari sends when the computer's version is asked for. WebKit's
+    /// desktop mode keeps the phone's tail above, "Mobile" with it, and sites
+    /// that look for that word went on turning Lun away as a phone.
+    static let desktopUserAgent = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "
+        + "AppleWebKit/605.1.15 (KHTML, like Gecko) \(safariVersion) Safari/605.1.15"
+
+    private static let safariVersion: String = {
         let os = ProcessInfo.processInfo.operatingSystemVersion
-        return "Version/\(os.majorVersion).\(os.minorVersion) Mobile/15E148 Safari/604.1"
+        return "Version/\(os.majorVersion).\(os.minorVersion)"
     }()
 }
 
