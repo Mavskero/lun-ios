@@ -4474,18 +4474,18 @@
         }
       }
     },
-    "Swipe up or down on the left half of a video for screen brightness, or on the right for volume. Each percentage is the change for half a screen of travel.": {
+    "Swipe up or down along the left edge of a video for screen brightness, or along the right edge for volume. Each percentage is the change for half a screen of travel.": {
       "localizations": {
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "在视频左半边上下滑动调节屏幕亮度，右半边调节音量。百分比表示滑动半个屏幕高度时的变化量。"
+            "value": "在视频左侧边缘上下滑动调节屏幕亮度，右侧边缘调节音量，中间不触发。百分比表示滑动半个屏幕高度时的变化量。"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Balayez verticalement à gauche de la vidéo pour la luminosité, à droite pour le volume. Chaque pourcentage indique la variation pour un glissement sur la moitié de la hauteur de l’écran."
+            "value": "Balayez verticalement le long du bord gauche de la vidéo pour la luminosité, du bord droit pour le volume. Chaque pourcentage indique la variation pour un glissement sur la moitié de la hauteur de l’écran."
           }
         }
       }

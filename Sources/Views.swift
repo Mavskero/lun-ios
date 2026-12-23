@@ -149,15 +149,26 @@ struct Shake: GeometryEffect {
 // to both.
 
 struct Pan: UIGestureRecognizerRepresentable {
-    let action: (UIPanGestureRecognizer) -> Void
+    /// A pan counts its way from where it began, some 10 points on (more
+    /// when the app was busy): this one also knows where the finger came down.
+    final class Recognizer: UIPanGestureRecognizer {
+        private(set) var down: CGPoint?
 
-    func makeUIGestureRecognizer(context: Context) -> UIPanGestureRecognizer {
-        let pan = UIPanGestureRecognizer()
+        override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent) {
+            if numberOfTouches == 0 { down = touches.first?.location(in: nil) }
+            super.touchesBegan(touches, with: event)
+        }
+    }
+
+    let action: (Recognizer) -> Void
+
+    func makeUIGestureRecognizer(context: Context) -> Recognizer {
+        let pan = Recognizer()
         pan.maximumNumberOfTouches = 1
         return pan
     }
 
-    func handleUIGestureRecognizerAction(_ recognizer: UIPanGestureRecognizer, context: Context) {
+    func handleUIGestureRecognizerAction(_ recognizer: Recognizer, context: Context) {
         action(recognizer)
     }
 }

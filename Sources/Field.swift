@@ -144,6 +144,10 @@ struct AddressField: View {
 
     var body: some View {
         surface
+            // The words are a line high and the field twice that: a tap
+            // above or below them, with the keyboard away, did nothing.
+            .contentShape(Rectangle())
+            .onTapGesture { if browser.editing, !typing { typing = true } }
             .modifier(Shake(travel: shake))
             .animation(Motion.quick, value: browser.typed.isEmpty)
             // Always there, hidden while the pill shows.

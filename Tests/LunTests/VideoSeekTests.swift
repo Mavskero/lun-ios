@@ -17,20 +17,85 @@ final class VideoSeekTests: XCTestCase {
         XCTAssertEqual(VideoGesture.level(from: 0.2, dy: .nan, height: 500, percent: 30), 0.2)
     }
 
-    func testVerticalSidesUsePlayerCenterAndDoNotStealSeekOrAmbiguousSwipes() {
+    func testVerticalStripsLeaveTheMiddleAloneAndDoNotStealSeekOrAmbiguousSwipes() {
         let rect = CGRect(x: 340, y: 130, width: 360, height: 200)
-        func action(_ x: CGFloat, _ y: CGFloat, from: CGFloat = 480,
+        func action(_ x: CGFloat, _ y: CGFloat, from: CGFloat = 400,
                     vertical: Bool = true, seekable: Bool = true) -> VideoGesture? {
             VideoGesture.direction(CGPoint(x: x, y: y), startX: from, player: rect, seekable: seekable, vertical: vertical)
         }
         XCTAssertEqual(action(2, -20), .brightness)
-        XCTAssertEqual(action(-1, 20, from: 551), .volume)
-        XCTAssertEqual(action(1, 25, from: 525, seekable: false), .volume)
+        XCTAssertEqual(action(-1, 20, from: 640), .volume)
+        XCTAssertEqual(action(1, 25, from: 690, seekable: false), .volume)
+        // The strips are a fifth of the player on each side, no more.
+        XCTAssertEqual(action(0, 25, from: 412), .brightness)
+        for middle: CGFloat in [413, 480, 520, 560, 627] { XCTAssertNil(action(0, -40, from: middle)) }
+        XCTAssertEqual(action(0, 25, from: 628), .volume)
+        XCTAssertEqual(action(-36, 2, from: 520), .seek)
         XCTAssertNil(action(4, -25, vertical: false))
         XCTAssertEqual(action(-36, 2, vertical: false), .seek)
         XCTAssertNil(action(-36, 2, seekable: false))
         XCTAssertNil(action(12, 11))
         XCTAssertNil(action(0, 0))
+    }
+
+    /// Beside the back swipe's edges a strip is as wide as anywhere else, and
+    /// on the big screen it stops growing.
+    func testVerticalStripsStartWhereTheBackSwipeEnds() {
+        func action(_ from: CGFloat, width: CGFloat) -> VideoGesture? {
+            VideoGesture.direction(CGPoint(x: 0, y: -30), startX: from, player: CGRect(x: 0, y: 0, width: width, height: 300),
+                                   reach: 30...(width - 30), seekable: true, vertical: true)
+        }
+        XCTAssertEqual(action(110, width: 400), .brightness)
+        XCTAssertNil(action(111, width: 400))
+        XCTAssertNil(action(289, width: 400))
+        XCTAssertEqual(action(290, width: 400), .volume)
+        XCTAssertEqual(action(170, width: 950), .brightness)
+        XCTAssertNil(action(171, width: 950))
+    }
+
+    /// A player that fills the screen itself is shown in WebKit's own window:
+    /// a layout of the stage took the page back out of it, and it went black.
+    func testStageLeavesThePageInFullScreenAndHasItBackAfter() async throws {
+        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        let window = UIWindow(windowScene: scene)
+        window.rootViewController = UIViewController()
+        window.isHidden = false
+        defer { window.isHidden = true }
+        let stage = StageView(frame: window.bounds)
+        window.rootViewController?.view.addSubview(stage)
+        let tab = Tab()
+        defer { tab.close() }
+        stage.show(tab)
+        XCTAssertTrue(tab.web.superview === stage)
+        tab.web.loadHTMLString("<body><div id=p style='height:200px'>player</div>", baseURL: URL(string: "https://example.com"))
+        func wait(_ what: String, _ done: () async -> Bool) async throws {
+            for _ in 0..<200 {
+                if await done() { return }
+                try await Task.sleep(for: .milliseconds(100))
+            }
+            XCTFail("Timed out: " + what)
+        }
+        try await wait("load") {
+            (try? await tab.web.evaluateJavaScript("!!document.getElementById('p')")) as? Bool == true
+        }
+        _ = try? await tab.web.evaluateJavaScript("document.getElementById('p').requestFullscreen(); 1")
+        try await wait("enter") { tab.web.fullscreenState == .inFullscreen }
+        for next in [nil, tab] as [Tab?] {
+            stage.setNeedsLayout()
+            stage.layoutIfNeeded()
+            if let next { stage.show(next) }
+            XCTAssertFalse(tab.web.superview === stage)
+            XCTAssertFalse(tab.web.window === window)
+        }
+        // A Duo folded meanwhile: another stage has the page afterwards.
+        let other = StageView(frame: CGRect(x: 0, y: 0, width: 300, height: 400))
+        stage.removeFromSuperview()
+        window.rootViewController?.view.addSubview(other)
+        other.show(tab)
+        XCTAssertFalse(tab.web.superview === other)
+        _ = try? await tab.web.evaluateJavaScript("document.exitFullscreen(); 1")
+        try await wait("leave") { tab.web.fullscreenState == .notInFullscreen && tab.web.superview === other }
+        XCTAssertEqual(tab.web.frame, other.bounds)
     }
 
     func testDragIsRelativeToTheOriginalPositionAndSpansTheWholeMovie() throws {

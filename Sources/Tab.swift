@@ -314,9 +314,17 @@ final class Tab: NSObject, ObservableObject, Identifiable {
             web.observe(\.canGoForward, options: [.new]) { [weak self] _, _ in
                 MainActor.assumeIsolated { self?.canGoForward = self?.web.canGoForward ?? false }
             },
-            web.observe(\.fullscreenState, options: [.new]) { web, _ in
+            web.observe(\.fullscreenState, options: [.new]) { [weak self] web, _ in
                 MainActor.assumeIsolated {
                     Shortcuts.turning = web.fullscreenState == .inFullscreen || web.fullscreenState == .enteringFullscreen
+                    // The colours read while a player filled the screen
+                    // were its own: the page's again.
+                    guard web.fullscreenState == .notInFullscreen else { return }
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
+                        self?.recover()
+                        self?.readGround()
+                        self?.readEdge()
+                    }
                 }
             },
             // The page's background as soon as it paints it, and whenever it
@@ -567,6 +575,28 @@ final class Tab: NSObject, ObservableObject, Identifiable {
         let high = UIEdgeInsets(top: top, left: 0, bottom: most, right: 0)
         if web.minimumViewportInset != low || web.maximumViewportInset != high {
             web.setMinimumViewportInset(low, maximumViewportInset: high)
+        }
+    }
+
+    /// WebKit paints what is covered in the colour of what the page keeps
+    /// fixed at that edge. A player that filled the screen was one such, and
+    /// a page with nothing else fixed isn't looked at again: the foot stayed
+    /// the player's black. Something fixed for a moment, not to be seen, and
+    /// a cover told anew make it look.
+    private func recover() {
+        guard #available(iOS 26.0, *), let bars, web.fullscreenState == .notInFullscreen else { return }
+        let script = """
+        const e = document.createElement('div');
+        e.style.cssText = 'all:initial;position:fixed;left:0;bottom:0;width:1px;height:1px;opacity:0;pointer-events:none';
+        document.documentElement.appendChild(e);
+        setTimeout(() => e.remove(), 1000);
+        """
+        web.callAsyncJavaScript(script, arguments: [:], in: nil, in: VideoSeek.world) { [weak self] _ in
+            guard let self, self.web.fullscreenState == .notInFullscreen else { return }
+            self.web.obscuredContentInsets = .zero
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+                self.cover(top: bars.top, bottom: bars.bottom, least: bars.least, most: bars.most)
+            }
         }
     }
 

@@ -176,6 +176,7 @@ final class StageView: UIView {
     private var lastTouch: (y: CGFloat, time: TimeInterval)?
     private var footerHeight: CGFloat?
     private weak var movingPage: UIView?
+    private var fullscreen: NSKeyValueObservation?
     var accessory: CGFloat = 0 {
         didSet { if oldValue != accessory { setNeedsLayout() } }
     }
@@ -321,13 +322,22 @@ final class StageView: UIView {
 
     override func layoutSubviews() {
         super.layoutSubviews()
+        // In full screen WebKit has the page in a window of its own, which
+        // went black when a layout here took it back.
+        if Self.away(current) { return }
         if let web = current?.web, web.superview !== self, window != nil {
             addSubview(web)
         }
         layoutPage()
     }
 
+    private static func away(_ tab: Tab?) -> Bool {
+        guard let web = tab?.web else { return false }
+        return web.fullscreenState != .notInFullscreen
+    }
+
     func show(_ tab: Tab?) {
+        if tab != nil, current === tab, Self.away(tab) { return }
         // Not "is it the same view" but "is it here": a web view can have only
         // one superview, and another stage asking for it takes it away.
         if current === tab, tab == nil || tab?.web.superview === self { return }
@@ -340,7 +350,14 @@ final class StageView: UIView {
         movingPage?.removeFromSuperview()
         keyboard = .null
         current = tab
-        guard let page = tab?.web else { return }
+        // Out of full screen, the page may have come back at an old size, or
+        // to a stage no longer shown (a Duo folded meanwhile).
+        fullscreen = tab?.web.observe(\.fullscreenState) { [weak self] web, _ in
+            MainActor.assumeIsolated {
+                if web.fullscreenState == .notInFullscreen { self?.setNeedsLayout() }
+            }
+        }
+        guard let page = tab?.web, !Self.away(tab) else { return }
         page.removeFromSuperview()
         page.frame = viewport
         addSubview(page)

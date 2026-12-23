@@ -13,11 +13,21 @@ enum VideoGesture {
     static let standard = 30.0
     static let range = 5.0...100.0
 
+    /// How far in from each side of a player a vertical drag counts. The
+    /// middle is left to the page: to scroll it, or to leave full screen.
+    static func strip(_ width: CGFloat) -> CGFloat { min(width * 0.2, 140) }
+
+    /// `reach` is where in the window a drag can start at all: the strips are
+    /// measured from there, not from under the back swipe's edges.
     static func direction(_ delta: CGPoint, startX: CGFloat, player: CGRect,
+                          reach: ClosedRange<CGFloat> = -.infinity ... .infinity,
                           seekable: Bool, vertical: Bool) -> Self? {
         if abs(delta.x) > abs(delta.y) * 1.6 { return seekable ? .seek : nil }
         guard vertical, abs(delta.y) > abs(delta.x) * 1.4 else { return nil }
-        return startX < player.midX ? .brightness : .volume
+        let strip = strip(player.width)
+        if startX <= max(player.minX, reach.lowerBound) + strip { return .brightness }
+        if startX >= min(player.maxX, reach.upperBound) - strip { return .volume }
+        return nil
     }
 
     /// Distance is measured from touch-down, not accumulated in rounded
@@ -35,17 +45,21 @@ enum VideoGesture {
     let start: CGPoint
     weak var web: WKWebView?
     let fullscreen: String?
+    /// The window less the edges the back swipe has.
+    let reach: ClosedRange<CGFloat>
 
     init?(_ touch: UITouch, in view: UIView?) {
         guard let window = view as? UIWindow, let main = EdgeBackMedia.mainWindow,
               window.windowScene === main.windowScene else { return nil }
         start = touch.location(in: window)
+        let width = window.bounds.width
         if EdgeBackPreferences.enabled {
-            let screen = EdgeBackScreen.of(window)
-            if EdgeBackPolicy.direction(x: start.x, width: window.bounds.width,
-                                        left: EdgeBackPreferences.width(screen, .left),
-                                        right: EdgeBackPreferences.width(screen, .right),
-                                        sides: EdgeBackPreferences.sides) != nil { return nil }
+            let screen = EdgeBackScreen.of(window), sides = EdgeBackPreferences.sides
+            let left = EdgeBackPreferences.width(screen, .left), right = EdgeBackPreferences.width(screen, .right)
+            if EdgeBackPolicy.direction(x: start.x, width: width, left: left, right: right, sides: sides) != nil { return nil }
+            reach = (sides == .right ? 0 : min(width / 4, left))...(sides == .left ? width : width - min(width / 4, right))
+        } else {
+            reach = 0...width
         }
         var hit = touch.view
         while let current = hit {
@@ -216,7 +230,7 @@ final class VideoSeekPan: UIPanGestureRecognizer, UIGestureRecognizerDelegate {
         let point = location(in: window)
         let delta = CGPoint(x: point.x - touch.start.x, y: point.y - touch.start.y)
         guard let action = VideoGesture.direction(delta, startX: touch.start.x, player: player,
-                                                  seekable: session.timeline != nil, vertical: allow) else { return false }
+                                                  reach: touch.reach, seekable: session.timeline != nil, vertical: allow) else { return false }
         direction = action
         drag = session
         return true

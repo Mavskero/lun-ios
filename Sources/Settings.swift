@@ -295,7 +295,7 @@ private struct VideoGestureSettings: View {
                     .disabled(brightness == VideoGesture.standard && volume == VideoGesture.standard)
                 }
             } footer: {
-                Text("Swipe up or down on the left half of a video for screen brightness, or on the right for volume. Each percentage is the change for half a screen of travel.")
+                Text("Swipe up or down along the left edge of a video for screen brightness, or along the right edge for volume. Each percentage is the change for half a screen of travel.")
             }
             Section {
                 Label("Swipe horizontally to seek", systemImage: "arrow.left.and.right")

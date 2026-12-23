@@ -50,6 +50,13 @@ struct Pill: View {
 
     private enum Axis { case none, walk, lift, ignored }
     @State private var axis: Axis = .none
+    /// When a finger on the open bar started to move: it may still turn out
+    /// to be a tap that slipped (Slip).
+    @State private var slipping: TimeInterval?
+    /// Where the address stands in the window. In a box: it changes on
+    /// every frame of a fold, and nothing is drawn from it.
+    private final class Place { var rect = CGRect.null }
+    @State private var place = Place()
     /// Where the glass of the three pieces is named, so that on iOS 26 the
     /// side buttons melt into the pill and out of it again.
     @Namespace private var glass
@@ -255,16 +262,19 @@ struct Pill: View {
         // Over the tabs it's New tab: held, the other kind (the bar's own
         // hold, the page's menu, is for a page only).
         .modifier(HoldForOther(on: over, privately: other, open: newKind))
-        .gesture(Tap {
-            if over {
-                newTab()
-            } else if tucked {
-                chrome.expand(over: tab)
-            } else {
-                type()
-            }
-        })
+        .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { [place] in place.rect = $0 }
+        .gesture(Tap(action: tapped))
         .animation(Motion.quick, value: heading)
+    }
+
+    private func tapped() {
+        if over {
+            newTab()
+        } else if tucked {
+            chrome.expand(over: tab)
+        } else {
+            type()
+        }
     }
 
     /// A round glass button either side of the pill: Back on the left, as in
@@ -299,17 +309,25 @@ struct Pill: View {
             .accessibilityAddTraits(.isButton)
     }
 
-    private func pan(_ recognizer: UIPanGestureRecognizer) {
+    private func pan(_ recognizer: Pan.Recognizer) {
         let moved = recognizer.translation(in: nil)
         let speed = recognizer.velocity(in: nil)
+        // From where the finger came down, not from where the drag began.
+        let now = recognizer.location(in: nil), down = recognizer.down ?? now
+        let slid = CGPoint(x: now.x - down.x, y: now.y - down.y)
+        let held = slipping.map { ProcessInfo.processInfo.systemUptime - $0 }
         switch recognizer.state {
         case .began:
             axis = .none
+            // The buttons beside the address are the bar's too: a slip that
+            // began on one of them isn't a tap on the address.
+            slipping = !tucked && place.rect.contains(down) ? ProcessInfo.processInfo.systemUptime : nil
             if chrome.fold > 0 { chrome.expand(over: tab) }
         case .changed:
             // One gesture, one direction: whichever the finger set off in.
             // Decided on the first real movement — a pan can begin at zero.
-            if axis == .none, max(abs(moved.x), abs(moved.y)) > 3 {
+            if axis == .none, max(abs(moved.x), abs(moved.y)) > 3,
+               !Slip.mayBeTap(moved: slid, held: held) {
                 if over {
                     // Over the tabs the bar is New tab: a drag on it goes
                     // nowhere. Only a card, pulled down, goes back to a page.
@@ -327,12 +345,30 @@ struct Pill: View {
             switch axis {
             case .walk: walked(moved.x, speed.x)
             case .lift: lifted(moved.y, speed.y)
-            case .none, .ignored: break
+            case .none:
+                if recognizer.state == .ended, Slip.mayBeTap(moved: slid, held: held) { tapped() }
+            case .ignored: break
             }
             axis = .none
+            slipping = nil
         default:
             break
         }
+    }
+}
+
+/// A tap whose finger slid a little. iOS stops calling it a tap at about 10
+/// points, and the bar's drag took it from there and did nothing with it: the
+/// address seemed deaf every so often. Short in way and time, it is a tap.
+enum Slip {
+    static let reach: CGFloat = 20
+    static let time: TimeInterval = 0.3
+
+    /// `held` is how long ago the finger started to move; nil where a drag
+    /// is only ever a drag.
+    static func mayBeTap(moved: CGPoint, held: TimeInterval?) -> Bool {
+        guard let held else { return false }
+        return held < time && hypot(moved.x, moved.y) < reach
     }
 }
 

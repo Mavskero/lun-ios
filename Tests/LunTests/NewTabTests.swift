@@ -33,6 +33,17 @@ final class NewTabTests: XCTestCase {
         XCTAssertGreaterThan(browser.caretAsked, asked)
     }
 
+    /// A finger that slides a little on the address still means a tap; one
+    /// that goes on, or rests, is dragging the bar.
+    func testATapOnTheAddressMaySlip() {
+        XCTAssertTrue(Slip.mayBeTap(moved: CGPoint(x: 12, y: 0), held: 0.1))
+        XCTAssertTrue(Slip.mayBeTap(moved: CGPoint(x: -8, y: -16), held: 0.2))
+        XCTAssertFalse(Slip.mayBeTap(moved: CGPoint(x: 21, y: 0), held: 0.1))
+        XCTAssertFalse(Slip.mayBeTap(moved: CGPoint(x: 0, y: -40), held: 0.1))
+        XCTAssertFalse(Slip.mayBeTap(moved: CGPoint(x: 12, y: 0), held: 0.5))
+        XCTAssertFalse(Slip.mayBeTap(moved: CGPoint(x: 12, y: 0), held: nil))
+    }
+
     /// Sites turn phones away by the word "Mobile" (Huawei's developer
     /// console): the computer's version must not say it.
     func testTheDesktopVersionDoesNotSayItIsAPhone() {
